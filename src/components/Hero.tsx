@@ -9,7 +9,6 @@ import { useLanguage } from '@/context/LanguageContext'
 const EMAIL_PERSONAL = ['ryan070497', 'gmail.com'] as const
 const EMAIL_ACADEMIC = ['ryansurya_2529250015', 'mhs.mdp.ac.id'] as const
 
-// ── Animation config ─────────────────────────────────────────
 const EASE = [0.22, 1, 0.36, 1] as const
 
 const fadeUp = (delay = 0) => ({
@@ -26,24 +25,24 @@ const fadeIn = (delay = 0) => ({
 
 const ui = {
   en: {
-    badge: 'S1 Informatics Student · Semester 3 @ UMDP',
-    headline: 'Building practical web systems, mobile apps, and leading tech communities.',
-    sub: 'Full-Stack & AI Builder combining software engineering with hands-on leadership, peer teaching, and a business-first mindset.',
-    cta1: 'Explore Projects',
-    cta2: 'About Me',
-    stat2: 'Vice Chair @ UKM Programming',
-    photoRole: 'Full-Stack & AI Builder',
-    imgAlt: 'Ryan Surya — Full-Stack Developer',
+    badge: 'INFORMATICS STUDENT · PALEMBANG',
+    headline: 'Code analyst and learner.',
+    sub: 'I study Informatics in Palembang, build web and mobile projects, and teach programming through student communities.',
+    cta1: 'Selected work',
+    cta2: 'A little about me',
+    stat2: 'Vice Chair, UKM Programming',
+    photoRole: 'Developer · Mentor · Student',
+    imgAlt: 'Ryan Surya, Informatics student and software developer',
   },
   id: {
-    badge: 'Mahasiswa S1 Informatika · Semester 3 @ UMDP',
-    headline: 'Membangun sistem web praktis, aplikasi mobile, dan memimpin komunitas teknologi.',
-    sub: 'Full-Stack & AI Builder yang memadukan rekayasa perangkat lunak dengan kepemimpinan organisasi, pengajaran sebaya, dan pola pikir bisnis.',
-    cta1: 'Lihat Proyek',
-    cta2: 'Tentang Saya',
-    stat2: 'Wakil Ketua @ UKM Programming',
-    photoRole: 'Full-Stack & AI Builder',
-    imgAlt: 'Ryan Surya — Full-Stack Developer',
+    badge: 'MAHASISWA INFORMATIKA · PALEMBANG',
+    headline: 'Analis kode dan pembelajar.',
+    sub: 'Saya kuliah Informatika di Palembang, mengerjakan proyek web dan mobile, serta mengajar pemrograman di komunitas mahasiswa.',
+    cta1: 'Lihat karya',
+    cta2: 'Kenali saya',
+    stat2: 'Wakil Ketua, UKM Programming',
+    photoRole: 'Developer · Mentor · Mahasiswa',
+    imgAlt: 'Ryan Surya, mahasiswa Informatika dan pengembang perangkat lunak',
   },
 }
 
@@ -58,80 +57,46 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center pt-16 section-spacing overflow-hidden"
+      className="relative min-h-[92svh] flex items-center pt-24 pb-16 overflow-hidden"
       aria-label="Hero — Introduction"
     >
-      {/* ── Ambient background ───────────────────────────────── */}
-      {/* Dot texture */}
-      <div
-        className="absolute inset-0 pointer-events-none bg-dot-texture"
-        aria-hidden="true"
-      />
-      {/* Hero radial glow */}
-      <div
-        className="absolute inset-0 pointer-events-none hero-glow"
-        aria-hidden="true"
-      />
-      {/* Warm orb 1 */}
-      <motion.div
-        className="absolute -top-32 -left-32 w-96 h-96 rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(210,205,193,0.46) 0%, transparent 70%)' }}
-        animate={{ x: [0, 18, 0], y: [0, 12, 0] }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-        aria-hidden="true"
-      />
-      {/* Navy orb 2 */}
-      <motion.div
-        className="absolute bottom-0 right-0 w-80 h-80 rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(52,74,154,0.08) 0%, transparent 70%)' }}
-        animate={{ x: [0, -14, 0], y: [0, -10, 0] }}
-        transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-        aria-hidden="true"
-      />
-
       <div className="section-container w-full relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_.9fr] gap-12 lg:gap-16 items-center">
 
-          {/* ── Left column ──────────────────────────────── */}
-          <div className="flex flex-col gap-6 order-2 lg:order-1">
-            {/* Status badge */}
-            <motion.div {...fadeUp(0.05)} className="inline-flex items-center w-fit gap-2 px-3.5 py-1.5 rounded-full bg-navy/8 border border-navy/20 text-navy text-xs font-mono font-semibold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-soft" aria-hidden="true" />
+          <div className="flex flex-col items-start gap-6 order-1">
+            <motion.div {...fadeUp(0.05)} className="inline-flex items-center gap-3 text-espresso text-[10px] font-mono tracking-[0.18em]">
+              <span className="w-8 h-px bg-navy" aria-hidden="true" />
               {copy.badge}
             </motion.div>
 
-            {/* Headline */}
             <motion.h1
               {...fadeUp(0.15)}
-              className="text-4xl md:text-5xl lg:text-[3.2rem] font-editorial font-bold text-charcoal leading-tight text-balance"
+              className="max-w-3xl text-[3.5rem] sm:text-6xl lg:text-[5.5rem] font-editorial font-normal text-charcoal leading-[.98] tracking-[-0.045em] text-balance"
             >
               {copy.headline}
             </motion.h1>
 
-            {/* Sub-headline */}
-            <motion.p {...fadeUp(0.25)} className="text-base md:text-lg text-charcoal/65 font-ui leading-relaxed max-w-lg">
+            <motion.p {...fadeUp(0.25)} className="text-base md:text-lg text-charcoal/75 font-ui leading-relaxed max-w-md">
               {copy.sub}
             </motion.p>
 
-            {/* CTA row */}
-            <motion.div {...fadeUp(0.35)} className="flex flex-wrap gap-3 mt-1">
+            <motion.div {...fadeUp(0.35)} className="flex flex-wrap items-center gap-x-6 gap-y-3 mt-2">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-navy text-cream font-ui font-semibold text-sm hover:bg-navy/90 hover:-translate-y-0.5 transition-all duration-200 shadow-warm-md"
+                className="inline-flex items-center gap-3 border-b border-navy pb-2 text-sm font-ui font-semibold text-navy hover:gap-5 transition-all duration-200"
               >
                 {copy.cta1}
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
                 href="#about"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-espresso/30 text-espresso font-ui font-semibold text-sm hover:bg-white hover:border-espresso/50 hover:-translate-y-0.5 transition-all duration-200"
+                className="text-sm font-ui text-charcoal/65 hover:text-navy transition-colors"
               >
                 {copy.cta2}
               </a>
             </motion.div>
 
-            {/* Social links */}
-            <motion.div {...fadeIn(0.45)} className="flex items-center gap-3 mt-2">
+            <motion.div {...fadeIn(0.45)} className="flex items-center gap-2 mt-5">
               <SocialLink href="https://github.com/kyann333" label="GitHub" icon={<GitHubIcon />} />
               <SocialLink href="https://www.kaggle.com/ryansurya" label="Kaggle" icon={<KaggleIcon />} />
               <SocialLink href="https://instagram.com/ryannsurya" label="Instagram" icon={<InstagramIcon />} />
@@ -139,7 +104,7 @@ export default function Hero() {
                 <a
                   href={`mailto:${EMAIL_PERSONAL[0]}@${EMAIL_PERSONAL[1]}`}
                   aria-label="Send email"
-                  className="p-2.5 rounded-full border border-espresso/20 text-espresso/70 hover:text-espresso hover:border-espresso/40 hover:bg-espresso/5 transition-all"
+                  className="p-2.5 text-espresso/70 hover:text-navy transition-colors"
                 >
                   <MailIcon className="w-4 h-4" />
                 </a>
@@ -147,82 +112,47 @@ export default function Hero() {
             </motion.div>
           </div>
 
-          {/* ── Right column — Profile photo ─────────────── */}
-          <div className="order-1 lg:order-2 relative flex justify-center lg:justify-end">
+          <div className="order-2 relative flex justify-center lg:justify-end">
             <motion.div
-              className="relative"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
+              className="relative w-fit"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
             >
-              {/* Decorative background rings */}
-              <div className="absolute inset-0 rounded-3xl bg-espresso/6 scale-105 -rotate-2" aria-hidden="true" />
-              <div className="absolute inset-0 rounded-3xl bg-navy/4 scale-110 rotate-1" aria-hidden="true" />
-
-              {/* Profile frame */}
-              <div className="group relative w-72 h-80 md:w-80 md:h-96 rounded-3xl overflow-hidden border border-white/80 shadow-warm-xl ring-1 ring-charcoal/10">
-                <div className="absolute inset-1 rounded-2xl overflow-hidden border border-navy/30 z-10 pointer-events-none" aria-hidden="true" />
-
+              <div className="absolute -inset-x-5 inset-y-5 bg-image-mat -rotate-2" aria-hidden="true" />
+              <div className="group relative h-[min(56svh,34rem)] md:h-[min(72svh,43rem)] aspect-[899/1599] bg-cream-dark">
                 {imgError ? (
-                  <div className="w-full h-full bg-cream-dark flex items-center justify-center">
-                    <span className="font-editorial text-7xl font-bold text-espresso/40 select-none">RS</span>
+                  <div className="w-full h-full flex items-center justify-center">
+                    <span className="font-editorial text-7xl text-espresso/50 select-none">RS</span>
                   </div>
                 ) : (
                   <Image
                     src="/images/profile-ryan-sitting.jpg"
                     alt={copy.imgAlt}
                     fill
-                    className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.035]"
+                    sizes="(max-width: 768px) 65vw, 36vw"
+                    className="object-contain object-center"
                     priority
                     onError={() => setImgError(true)}
                   />
                 )}
-                <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-charcoal/75 via-charcoal/25 to-transparent px-5 pb-5 pt-16">
-                  <p className="font-editorial text-white text-lg font-bold tracking-wide">Ryan Surya</p>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/75">{copy.photoRole}</p>
-                </div>
               </div>
-
-              {/* ── Floating stat pills — DESKTOP: anchored to corners, no overlap ── */}
-              {/* Vice Chair — top right, above photo */}
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: EASE, delay: 0.5 }}
-                className="hidden sm:block absolute -top-4 -right-4 md:-right-6"
-              >
-                <StatPill label={copy.stat2} icon="🏛️" className="shadow-warm-md text-xs" />
-              </motion.div>
-
-            </motion.div>
-
-            {/* ── MOBILE: pills stacked in a row below photo ──────── */}
-            <motion.div
-              {...fadeUp(0.5)}
-              className="absolute top-full mt-4 flex sm:hidden flex-wrap justify-center gap-2"
-            >
-              <StatPill label={copy.stat2} icon="🏛️" className="text-xs" />
+              <div className="relative mt-5 flex items-start justify-between gap-5">
+                <div>
+                  <p className="font-editorial text-xl text-charcoal">Ryan Surya</p>
+                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-espresso">{copy.photoRole}</p>
+                </div>
+                <p className="max-w-32 text-right font-mono text-[9px] uppercase leading-relaxed tracking-[0.1em] text-espresso/75">
+                  {copy.stat2}
+                </p>
+              </div>
             </motion.div>
           </div>
         </div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          {...fadeIn(0.9)}
-          className="hidden lg:flex justify-center mt-16 opacity-40"
-          aria-hidden="true"
-        >
-          <div className="flex flex-col items-center gap-1 animate-bounce">
-            <span className="font-mono text-[10px] text-espresso tracking-widest uppercase">scroll</span>
-            <ChevronDown className="w-4 h-4 text-espresso" />
-          </div>
-        </motion.div>
       </div>
     </section>
   )
 }
-
-// ── Sub-components ────────────────────────────────────────────
 
 function SocialLink({ href, label, icon }: { href: string; label: string; icon: React.ReactNode }) {
   return (
@@ -238,31 +168,10 @@ function SocialLink({ href, label, icon }: { href: string; label: string; icon: 
   )
 }
 
-function StatPill({ label, className, icon }: { label: string; className?: string; icon?: string }) {
-  return (
-    <div
-      className={`bg-white/95 border border-charcoal/10 rounded-full px-3.5 py-2 flex items-center gap-1.5 text-xs font-ui font-medium text-charcoal whitespace-nowrap shadow-warm-sm backdrop-blur-sm ${className ?? ''}`}
-    >
-      {icon && <span aria-hidden="true">{icon}</span>}
-      {label}
-    </div>
-  )
-}
-
-// ── Minimal SVG icons ─────────────────────────────────────────
-
 function ArrowRight({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
       <path fillRule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clipRule="evenodd" />
-    </svg>
-  )
-}
-
-function ChevronDown({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-      <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
     </svg>
   )
 }

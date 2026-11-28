@@ -5,15 +5,25 @@
 /* ── Custom base styles ──────────────────────────────────── */
 @layer base {
   :root {
-    --font-lora: 'Lora';
-    --font-plus-jakarta: 'Plus Jakarta Sans';
-    --font-jetbrains: 'JetBrains Mono';
-    --color-cream: #FAF9F6;
-    --color-cream-dark: #F0EEE8;
-    --color-charcoal: #20232B;
-    --color-navy: #344A9A;
-    --color-espresso: #665B50;
-    --color-espresso-light: #918475;
+    --font-editorial: 'DM Serif Display';
+    --font-sans: 'DM Sans';
+    --font-mono: 'IBM Plex Mono';
+
+    --surface-base: #F6F0E6;
+    --surface-base-rgb: 246 240 230;
+    --surface-raised: #FBF8F1;
+    --surface-inset: #EDE4D6;
+    --surface-inset-rgb: 237 228 214;
+    --text-primary: #27231E;
+    --text-primary-rgb: 39 35 30;
+    --text-secondary: #62594A;
+    --text-secondary-rgb: 98 89 74;
+    --line-subtle: rgba(39, 35, 30, 0.2);
+    --accent-primary: #A4573D;
+    --accent-primary-rgb: 164 87 61;
+    --accent-support: #625F46;
+    --accent-support-rgb: 98 95 70;
+    --image-mat: #E4D6C1;
   }
 
   html {
@@ -24,12 +34,11 @@
 
   body {
     @apply bg-cream text-charcoal font-ui;
-    background-color: #FAF9F6;
-    color: #20232B;
+    background-color: var(--surface-base);
+    color: var(--text-primary);
     min-height: 100vh;
-    background-image:
-      radial-gradient(ellipse at 12% 8%, rgba(52, 74, 154, 0.045), transparent 30rem),
-      radial-gradient(ellipse at 90% 42%, rgba(185, 143, 83, 0.035), transparent 28rem);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
   }
 
   /* Headings use editorial font */
@@ -49,8 +58,8 @@
   }
 
   ::selection {
-    background: rgba(52, 74, 154, 0.16);
-    color: #20232B;
+    background: rgba(164, 87, 61, 0.2);
+    color: #27231E;
   }
 }
 
@@ -62,15 +71,77 @@
 
   /* Warm card base */
   .card-warm {
-    @apply bg-white rounded-2xl shadow-warm-sm;
-    border: 1px solid rgba(36, 43, 62, 0.09);
-    transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
+    @apply bg-surface-raised;
+    border: 1px solid var(--line-subtle);
+    transition: background-color 200ms ease, border-color 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .card-warm:hover {
-    @apply shadow-warm-md;
-    border-color: rgba(52, 74, 154, 0.2);
-    transform: translateY(-3px);
+    background-color: #FFFCF6;
+    border-color: rgba(164, 87, 61, 0.55);
+    transform: translateY(-2px);
+  }
+
+  .card-warm:focus-within {
+    border-color: rgba(164, 87, 61, 0.7);
+  }
+
+  .project-view-toggle {
+    @apply border border-charcoal/20 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-charcoal/65;
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  }
+
+  .project-view-toggle:hover {
+    border-color: rgba(164, 87, 61, 0.6);
+    color: #A4573D;
+  }
+
+  .project-view-toggle.is-selected {
+    @apply border-olive bg-olive text-cream;
+  }
+
+  .project-door {
+    perspective: 900px;
+  }
+
+  .project-door__inside,
+  .project-door__cover {
+    position: absolute;
+    inset: 1.25rem;
+  }
+
+  .project-door__inside {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid rgba(39, 35, 30, 0.28);
+    padding: 1rem;
+  }
+
+  .project-door__cover {
+    z-index: 1;
+    transform-origin: left center;
+    backface-visibility: hidden;
+    border: 1px solid rgba(39, 35, 30, 0.28);
+    box-shadow: 6px 0 14px rgba(39, 35, 30, 0.12);
+    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .project-door.is-open .project-door__cover {
+    transform: rotateY(-100deg);
+  }
+
+  .experience-marker {
+    transition: color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+
+  .experience-marker[aria-current='step'] {
+    border-color: rgba(164, 87, 61, 0.5);
+  }
+
+  .experience-marker:hover,
+  .experience-marker:focus-visible {
+    transform: translateX(2px);
   }
 
   /* Section container max-width */
@@ -86,24 +157,24 @@
   /* Espresso hairline divider */
   .hairline {
     @apply border-t;
-    border-color: rgba(36, 43, 62, 0.1);
+    border-color: var(--line-subtle);
   }
 
   /* Tech pill badge */
   .tech-pill {
-    @apply font-mono text-xs px-2.5 py-1 rounded-full text-navy border;
-    background-color: rgba(52, 74, 154, 0.07);
-    border-color: rgba(52, 74, 154, 0.14);
+    @apply font-mono text-[10px] px-2 py-1 text-charcoal/75 border;
+    background-color: rgba(255, 252, 246, 0.7);
+    border-color: var(--line-subtle);
   }
 
   /* Status badge completed */
   .badge-completed {
-    @apply text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200;
+    @apply font-mono text-[9px] uppercase tracking-wider px-0.5 py-1 border-b border-olive/40 text-olive;
   }
 
   /* Status badge in-progress */
   .badge-inprogress {
-    @apply text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200;
+    @apply font-mono text-[9px] uppercase tracking-wider px-0.5 py-1 border-b border-navy/40 text-navy;
   }
 }
 
@@ -112,14 +183,13 @@
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #FAF9F6;
+  background: #F6F0E6;
 }
 ::-webkit-scrollbar-thumb {
-  background: #918475;
-  border-radius: 3px;
+  background: #8A7B67;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #665B50;
+  background: #A4573D;
 }
 
 /* ── Smooth section transitions ─────────────────────────── */
@@ -129,13 +199,12 @@ section {
 
 /* ── Ambient dot texture overlay ────────────────────────── */
 .bg-dot-texture {
-  background-image: radial-gradient(circle, rgba(52,74,154,0.07) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: linear-gradient(rgba(39,35,30,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(39,35,30,.08) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
-/* ── Hero radial glow ────────────────────────────────────── */
 .hero-glow {
-  background: radial-gradient(ellipse 80% 60% at 50% 0%, #F0EEE8 0%, #FAF9F6 70%);
+  background: linear-gradient(90deg, rgba(237,228,214,.7), transparent 55%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -47,10 +47,6 @@ export interface Project {
   subtitle: BilingualText
   description: BilingualText
   status: ProjectStatus
-  /** 0–100, only relevant when status === 'in-progress' */
-  progressPercent?: number
-  /** Human-readable progress label shown with the progress bar */
-  progressLabel?: BilingualText
   techStack: string[]
   features: BilingualText[]
   architectureNote: BilingualText

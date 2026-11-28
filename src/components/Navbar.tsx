@@ -6,6 +6,7 @@ import { useLanguage } from '@/context/LanguageContext'
 
 const navItems = [
   { href: '#about',      en: 'About',      id: 'Tentang' },
+  { href: '#skills',     en: 'Skills',     id: 'Keahlian' },
   { href: '#projects',   en: 'Projects',   id: 'Proyek' },
   { href: '#experience', en: 'Experience', id: 'Pengalaman' },
   // { href: '#certificates', en: 'Certificates', id: 'Sertifikat' },
@@ -18,13 +19,51 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeHref, setActiveHref] = useState<string | null>(null)
-  const hoverRef = useRef<string | null>(null)
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null)
+  const progressRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
+    let frame = 0
+    const onScroll = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight
+        const progress = scrollable > 0 ? window.scrollY / scrollable : 0
+        if (progressRef.current) {
+          progressRef.current.style.transform = `scaleX(${progress})`
+          progressRef.current.style.opacity = window.scrollY > 0 ? '1' : '0'
+        }
+
+        const threshold = window.innerHeight * 0.32
+        const current = navItems
+          .map((item) => ({
+            href: item.href,
+            section: document.querySelector<HTMLElement>(item.href),
+          }))
+          .filter(({ section }) => section && section.getBoundingClientRect().top <= threshold)
+          .pop()
+        setActiveHref((previous) => previous === (current?.href ?? null) ? previous : current?.href ?? null)
+        setScrolled(window.scrollY > 20)
+      })
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    onScroll()
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
   }, [])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [mobileOpen])
 
   const handleMobileNav = (href: string) => {
     setMobileOpen(false)
@@ -36,34 +75,42 @@ export default function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-cream/90 backdrop-blur-md shadow-warm-sm border-b border-espresso/10'
+          ? 'bg-cream/95 backdrop-blur-sm border-b border-charcoal/15'
           : 'bg-transparent'
       }`}
     >
+      <div
+        ref={progressRef}
+        className="absolute left-0 top-full h-[2px] w-full origin-left bg-navy opacity-0"
+        aria-hidden="true"
+      />
       <nav className="section-container flex items-center justify-between h-16">
         {/* Logo monogram */}
         <a
           href="#hero"
-          className="font-editorial text-xl font-bold text-navy tracking-tight hover:text-espresso transition-colors"
+          className="font-editorial text-2xl text-charcoal tracking-tight hover:text-navy transition-colors"
           aria-label="Ryan Surya — back to top"
         >
           RS<span className="text-espresso">.</span>
         </a>
 
         {/* Desktop nav links */}
-        <ul className="hidden md:flex items-center gap-1">
+        <ul className="hidden md:flex items-center gap-7">
           {navItems.map((item) => (
             <li key={item.href} className="relative">
               <a
                 href={item.href}
-                onMouseEnter={() => { hoverRef.current = item.href; setActiveHref(item.href) }}
-                onMouseLeave={() => { hoverRef.current = null; setActiveHref(null) }}
-                className="relative z-10 px-3 py-1.5 text-sm font-ui font-medium text-charcoal/70 hover:text-navy transition-colors block"
+                onMouseEnter={() => setHoveredHref(item.href)}
+                onMouseLeave={() => setHoveredHref(null)}
+                onFocus={() => setHoveredHref(item.href)}
+                onBlur={() => setHoveredHref(null)}
+                aria-current={activeHref === item.href ? 'location' : undefined}
+                className="relative z-10 py-2 text-xs font-mono uppercase tracking-[0.12em] text-charcoal/70 hover:text-navy transition-colors block"
               >
-                {activeHref === item.href && (
+                {(hoveredHref === item.href || activeHref === item.href) && (
                   <motion.span
                     layoutId="nav-pill"
-                    className="absolute inset-0 rounded-full bg-navy/8"
+                    className="absolute inset-x-0 bottom-0 h-px bg-navy"
                     transition={{ duration: 0.25, ease: EASE }}
                   />
                 )}
@@ -79,13 +126,13 @@ export default function Navbar() {
           <button
             onClick={toggleLanguage}
             aria-label={`Switch to ${locale === 'en' ? 'Indonesian' : 'English'}`}
-            className="hidden md:flex items-center gap-0 text-xs font-mono font-semibold px-1.5 py-1 rounded-full border border-espresso/30 text-espresso hover:border-espresso/50 transition-colors overflow-hidden relative"
+            className="hidden md:flex items-center gap-1 text-[10px] font-mono px-1 py-1 text-espresso hover:text-navy transition-colors overflow-hidden relative"
           >
             <span className="relative z-10 px-2.5 py-0.5">
               {locale === 'en' && (
                 <motion.span
                   layoutId="lang-pill"
-                  className="absolute inset-0 rounded-full bg-navy/15"
+                  className="absolute inset-0 bg-navy/10"
                   transition={{ duration: 0.3, ease: EASE }}
                 />
               )}
@@ -96,7 +143,7 @@ export default function Navbar() {
               {locale === 'id' && (
                 <motion.span
                   layoutId="lang-pill"
-                  className="absolute inset-0 rounded-full bg-navy/15"
+                  className="absolute inset-0 bg-navy/10"
                   transition={{ duration: 0.3, ease: EASE }}
                 />
               )}
@@ -109,7 +156,7 @@ export default function Navbar() {
             href="https://github.com/kyann333"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center gap-1.5 text-xs font-ui font-semibold px-3.5 py-2 rounded-full bg-navy text-cream hover:bg-navy/90 transition-colors"
+            className="hidden md:inline-flex items-center gap-2 text-xs font-ui font-semibold text-navy hover:text-charcoal transition-colors"
           >
             <GitHubIcon className="w-3.5 h-3.5" />
             GitHub
@@ -117,14 +164,15 @@ export default function Navbar() {
 
           {/* Mobile hamburger */}
           <button
-            className="md:hidden p-2 rounded-lg hover:bg-espresso/10 transition-colors"
+            className="md:hidden p-2 text-charcoal hover:text-navy transition-colors"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Toggle mobile menu"
+            aria-label={mobileOpen ? (locale === 'en' ? 'Close menu' : 'Tutup menu') : (locale === 'en' ? 'Open menu' : 'Buka menu')}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
           >
-            <span className="block w-5 h-0.5 bg-charcoal mb-1 transition-transform duration-200" />
-            <span className="block w-5 h-0.5 bg-charcoal mb-1" />
-            <span className="block w-5 h-0.5 bg-charcoal transition-transform duration-200" />
+            <span className={`block w-5 h-0.5 bg-charcoal transition-transform duration-200 ${mobileOpen ? 'translate-y-1.5 rotate-45' : 'mb-1'}`} />
+            <span className={`block w-5 h-0.5 bg-charcoal transition-opacity duration-200 ${mobileOpen ? 'opacity-0' : 'mb-1'}`} />
+            <span className={`block w-5 h-0.5 bg-charcoal transition-transform duration-200 ${mobileOpen ? '-translate-y-1.5 -rotate-45' : ''}`} />
           </button>
         </div>
       </nav>
@@ -133,18 +181,19 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id="mobile-navigation"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: EASE }}
-            className="md:hidden bg-cream/95 backdrop-blur-md border-b border-espresso/10 shadow-warm-md"
+            className="md:hidden bg-cream border-b border-charcoal/15"
           >
             <ul className="section-container py-4 flex flex-col gap-3">
               {navItems.map((item) => (
                 <li key={item.href}>
                   <button
                     onClick={() => handleMobileNav(item.href)}
-                    className="w-full text-left text-sm font-ui font-medium text-charcoal/80 hover:text-navy py-2 border-b border-espresso/10 last:border-0 transition-colors"
+                    className="w-full text-left text-sm font-ui font-medium text-charcoal/80 hover:text-navy py-2 border-b border-charcoal/15 last:border-0 transition-colors"
                   >
                     {locale === 'en' ? item.en : item.id}
                   </button>
@@ -153,7 +202,7 @@ export default function Navbar() {
               <li className="flex items-center justify-between pt-2">
                 <button
                   onClick={toggleLanguage}
-                  className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full border border-espresso/30 text-espresso"
+                  className="text-xs font-mono text-espresso"
                 >
                   {locale === 'en' ? 'EN | ID' : 'ID | EN'}
                 </button>
@@ -161,7 +210,7 @@ export default function Navbar() {
                   href="https://github.com/kyann333"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-ui font-semibold px-3.5 py-2 rounded-full bg-navy text-cream"
+                  className="inline-flex items-center gap-1.5 text-xs font-ui font-semibold text-navy"
                 >
                   <GitHubIcon className="w-3.5 h-3.5" />
                   GitHub

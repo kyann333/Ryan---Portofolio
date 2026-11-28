@@ -1,26 +1,29 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import { motion } from 'framer-motion'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useLanguage } from '@/context/LanguageContext'
 import { projects } from '@/data/projects'
-import type { Project, GitHubRepo } from '@/types/portfolio'
+import type { Project, GitHubRepo, Locale } from '@/types/portfolio'
 
 const ui = {
   en: {
     sectionLabel: 'Projects',
-    headline: 'Featured Work & Case Studies',
-    viewArch: 'View System & DB Architecture',
+    headline: 'A few things I’ve made.',
+    viewArch: 'Open case study',
+    openPanel: 'Open panel',
+    closePanel: 'Close panel',
+    preview: 'Project preview',
+    viewLabel: 'Project view',
+    flowView: 'Journey',
+    buildView: 'Build notes',
     close: 'Close',
     features: 'Key Features',
     architecture: 'Architecture Note',
     database: 'Database Schema',
-    table: 'Table',
-    description: 'Description',
     viewGitHub: 'View on GitHub',
-    progress: 'Progress',
-    liveActivity: 'Live GitHub Activity',
-    liveDesc: 'Latest public repositories from',
+    liveActivity: 'More work, in progress',
+    liveDesc: 'Recent repositories by',
     stars: 'stars',
     fetchError: 'Could not load GitHub repos. Check back soon!',
     loading: 'Loading repositories…',
@@ -29,24 +32,44 @@ const ui = {
   },
   id: {
     sectionLabel: 'Proyek',
-    headline: 'Karya Unggulan & Studi Kasus',
-    viewArch: 'Lihat Arsitektur Sistem & DB',
+    headline: 'Beberapa hal yang saya bangun.',
+    viewArch: 'Buka studi kasus',
+    openPanel: 'Buka panel',
+    closePanel: 'Tutup panel',
+    preview: 'Pratinjau proyek',
+    viewLabel: 'Tampilan proyek',
+    flowView: 'Alur',
+    buildView: 'Catatan teknis',
     close: 'Tutup',
     features: 'Fitur Utama',
     architecture: 'Catatan Arsitektur',
     database: 'Skema Database',
-    table: 'Tabel',
-    description: 'Deskripsi',
     viewGitHub: 'Lihat di GitHub',
-    progress: 'Progres',
-    liveActivity: 'Aktivitas GitHub Langsung',
-    liveDesc: 'Repositori publik terbaru dari',
+    liveActivity: 'Eksperimen dan karya lain',
+    liveDesc: 'Repositori terbaru',
     stars: 'bintang',
     fetchError: 'Tidak dapat memuat repositori GitHub. Coba lagi nanti!',
     loading: 'Memuat repositori…',
     completed: 'Selesai',
     inProgress: 'Dalam proses',
   },
+}
+
+const LANG_OVERRIDES: Record<string, string> = {
+  privatenote: 'Dart • Flutter',
+  lokalrata: 'PHP • Laravel • MySQL',
+  event: 'PHP • Laravel • MySQL',
+  'event-management': 'PHP • Laravel • MySQL',
+}
+const SUPPRESS_LANGS = new Set(['C++', 'CMake', 'Batchfile', 'Makefile', 'Shell', 'Objective-C'])
+
+function resolveLanguage(name: string, raw: string | null): string | null {
+  const lower = name.toLowerCase()
+  for (const [key, override] of Object.entries(LANG_OVERRIDES)) {
+    if (lower.includes(key)) return override
+  }
+  if (raw && SUPPRESS_LANGS.has(raw)) return 'Dart • Flutter'
+  return raw
 }
 
 export default function Projects() {
@@ -57,28 +80,6 @@ export default function Projects() {
   const [reposLoading, setReposLoading] = useState(true)
   const [reposError, setReposError] = useState(false)
 
-  // ── Language overrides: GitHub often misdetects Flutter repos as C++ ──
-  // Map repo name substrings → correct language display string.
-  const LANG_OVERRIDES: Record<string, string> = {
-    privatenote: 'Dart • Flutter',
-    lokalrata:   'PHP • Laravel • MySQL',
-    event:       'PHP • Laravel • MySQL',
-    'event-management': 'PHP • Laravel • MySQL',
-  }
-  // Languages to suppress (Flutter build artifacts, etc.)
-  const SUPPRESS_LANGS = new Set(['C++', 'CMake', 'Batchfile', 'Makefile', 'Shell', 'Objective-C'])
-
-  function resolveLanguage(name: string, raw: string | null): string | null {
-    const lower = name.toLowerCase()
-    for (const [key, override] of Object.entries(LANG_OVERRIDES)) {
-      if (lower.includes(key)) return override
-    }
-    if (raw && SUPPRESS_LANGS.has(raw)) return 'Dart • Flutter'
-    return raw
-  }
-
-  // ── Fetch GitHub repos with AbortController (safe, no API key) ──
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 8000)
@@ -91,7 +92,6 @@ export default function Projects() {
         clearTimeout(timeout)
         if (!res.ok) throw new Error(`GitHub API ${res.status}`)
         const raw: unknown = await res.json()
-        // Strict type validation — never use dangerouslySetInnerHTML on this data
         if (!Array.isArray(raw)) throw new Error('Unexpected response shape')
         const validated: GitHubRepo[] = raw
           .filter(
@@ -102,7 +102,6 @@ export default function Projects() {
               typeof (r as GitHubRepo).name === 'string' &&
               typeof (r as GitHubRepo).html_url === 'string'
           )
-          // Apply language overrides and filter forks
           .map((r) => ({ ...r, language: resolveLanguage(r.name, r.language) }))
           .slice(0, 4)
         setRepos(validated)
@@ -124,7 +123,6 @@ export default function Projects() {
 
   const closeModal = useCallback(() => setModalProject(null), [])
 
-  // Close modal on Escape
   useEffect(() => {
     if (!modalProject) return
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') closeModal() }
@@ -141,15 +139,17 @@ export default function Projects() {
   return (
     <section id="projects" className="section-spacing hairline" aria-labelledby="projects-heading">
       <div className="section-container">
-        <p className="font-mono text-xs text-espresso tracking-widest uppercase mb-3">
-          {copy.sectionLabel}
-        </p>
-        <h2 id="projects-heading" className="text-3xl md:text-4xl font-editorial font-bold text-charcoal mb-10">
-          {copy.headline}
-        </h2>
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="font-mono text-[10px] text-espresso tracking-[0.18em] uppercase mb-4">03 / {copy.sectionLabel}</p>
+            <h2 id="projects-heading" className="max-w-xl text-4xl md:text-5xl font-editorial font-normal leading-[1.02] tracking-[-0.03em]">
+              {copy.headline}
+            </h2>
+          </div>
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-espresso/75">Ryan Surya · Kyann</span>
+        </div>
 
-        {/* ── Part A: Curated case studies ─────────────────── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-16">
           {sortedProjects.map((project, index) => (
             <motion.div
               key={project.id}
@@ -157,10 +157,11 @@ export default function Projects() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.12 }}
               transition={{ duration: 0.42, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full"
+              className={`h-full ${index === 0 ? 'md:col-span-2' : ''}`}
             >
             <ProjectCard
               project={project}
+              featured={index === 0}
               locale={locale}
               t={t}
               copy={copy}
@@ -170,14 +171,13 @@ export default function Projects() {
           ))}
         </div>
 
-        {/* ── Part B: Live GitHub Activity ─────────────────── */}
         <div className="hairline pt-10">
-          <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+          <div className="flex items-end justify-between mb-6 flex-wrap gap-3 border-b border-charcoal/20 pb-4">
             <div>
-              <p className="font-mono text-xs text-espresso tracking-widest uppercase mb-1">
+              <p className="font-mono text-[10px] text-espresso tracking-[0.16em] uppercase mb-2">
                 {copy.liveActivity}
               </p>
-              <p className="text-sm text-charcoal/60 font-ui">
+              <p className="text-xs text-charcoal/60 font-ui">
                 {copy.liveDesc}{' '}
                 <a
                   href="https://github.com/kyann333"
@@ -193,7 +193,7 @@ export default function Projects() {
               href="https://github.com/kyann333"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-ui font-semibold text-navy hover:underline"
+              className="text-xs font-mono uppercase tracking-wider text-navy hover:underline"
             >
               View all →
             </a>
@@ -215,7 +215,6 @@ export default function Projects() {
         </div>
       </div>
 
-      {/* ── Architecture Modal ─────────────────────────────── */}
       {modalProject && (
         <ArchitectureModal
           project={modalProject}
@@ -229,74 +228,54 @@ export default function Projects() {
   )
 }
 
-// ── Project Card ──────────────────────────────────────────────
-
 function ProjectCard({
   project,
+  featured,
   locale,
   t,
   copy,
   onViewArchitecture,
 }: {
   project: Project
-  locale: 'en' | 'id'
+  featured: boolean
+  locale: Locale
   t: (text: { en: string; id: string }) => string
   copy: typeof ui['en']
   onViewArchitecture: () => void
 }) {
   return (
-    <article className="card-warm flex flex-col h-full overflow-hidden">
-      <ProjectPreview project={project} />
-      {/* Header */}
-      <div className="p-5 pb-0">
+    <article className={`project-card card-warm flex flex-col h-full ${featured ? 'md:grid md:grid-cols-[1.1fr_.9fr]' : ''}`}>
+      <ProjectPreview project={project} featured={featured} locale={locale} copy={copy} />
+      <div className="p-5 md:p-6 flex flex-col">
         <div className="flex items-start justify-between gap-2 mb-3">
-          <h3 className="font-editorial font-bold text-charcoal text-lg leading-tight">{project.title}</h3>
+          <h3 className="font-editorial font-normal text-charcoal text-2xl leading-tight">{project.title}</h3>
           {project.status === 'completed' ? (
-            <span className="badge-completed shrink-0">✓ {copy.completed}</span>
+            <span className="badge-completed shrink-0">
+              <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-olive" aria-hidden="true" />
+              {copy.completed}
+            </span>
           ) : (
-            <span className="badge-inprogress shrink-0">● {copy.inProgress}</span>
+            <span className="badge-inprogress shrink-0">
+              <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-terracotta" aria-hidden="true" />
+              {copy.inProgress}
+            </span>
           )}
         </div>
-        <p className="font-ui text-xs text-espresso font-medium mb-2">{t(project.subtitle)}</p>
-        <p className="font-ui text-sm text-charcoal/65 leading-relaxed line-clamp-3">{t(project.description)}</p>
+        <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-espresso mb-3">{t(project.subtitle)}</p>
+        <p className="font-ui text-sm text-charcoal/75 leading-relaxed line-clamp-3">{t(project.description)}</p>
 
-        {/* Progress bar for in-progress projects */}
-        {project.status === 'in-progress' && project.progressPercent !== undefined && (
-          <div className="mt-3">
-            <div className="flex justify-between items-center mb-1">
-              <span className="font-mono text-xs text-amber-700">{copy.progress}</span>
-              <span className="font-mono text-xs font-bold text-amber-700">{project.progressPercent}%</span>
-            </div>
-            <div className="w-full h-1.5 bg-amber-100 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-amber-500 rounded-full transition-all"
-                style={{ width: `${project.progressPercent}%` }}
-                role="progressbar"
-                aria-valuenow={project.progressPercent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={`${project.progressPercent}% complete`}
-              />
-            </div>
-            {project.progressLabel && (
-              <p className="font-mono text-xs text-amber-600/80 mt-1 leading-snug">{t(project.progressLabel)}</p>
-            )}
-          </div>
-        )}
       </div>
 
-      {/* Tech stack pills */}
-      <div className="px-5 py-3 flex flex-wrap gap-1.5">
+      <div className={`px-5 md:px-6 py-3 flex flex-wrap gap-1.5 ${featured ? 'md:col-start-2' : ''}`}>
         {project.techStack.map((tech) => (
           <span key={tech} className="tech-pill">{tech}</span>
         ))}
       </div>
 
-      {/* Footer actions */}
-      <div className="mt-auto p-5 pt-3 flex gap-2 flex-wrap border-t border-charcoal/5">
+      <div className={`mt-auto p-5 md:px-6 pt-3 flex gap-4 flex-wrap border-t border-charcoal/15 ${featured ? 'md:col-start-2' : ''}`}>
         <button
           onClick={onViewArchitecture}
-          className="group inline-flex items-center gap-1.5 text-xs font-ui font-semibold px-3.5 py-2 rounded-lg bg-navy/8 text-navy border border-navy/15 hover:bg-navy/15 transition-colors"
+          className="group inline-flex items-center gap-2 text-xs font-ui font-semibold text-navy hover:text-charcoal transition-colors"
         >
           {copy.viewArch}
           <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
@@ -306,7 +285,7 @@ function ProjectCard({
             href={project.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-ui font-semibold px-3.5 py-2 rounded-lg bg-cream border border-espresso/20 text-charcoal/70 hover:text-charcoal transition-colors"
+            className="text-xs font-ui font-semibold text-charcoal/65 hover:text-navy transition-colors"
           >
             GitHub ↗
           </a>
@@ -316,47 +295,151 @@ function ProjectCard({
   )
 }
 
-function ProjectPreview({ project }: { project: Project }) {
-  const palettes: Record<string, string> = {
-    lokalrata: 'from-[#293d72] via-[#435ba1] to-[#6e9a92]',
-    'event-management': 'from-[#3c397b] via-[#6657a6] to-[#b17d73]',
-    'private-note-ai': 'from-[#263951] via-[#376477] to-[#6d9d97]',
+function ProjectPreview({
+  project,
+  featured,
+  locale,
+  copy,
+}: {
+  project: Project
+  featured: boolean
+  locale: Locale
+  copy: typeof ui['en']
+}) {
+  const [view, setView] = useState<'flow' | 'build'>('flow')
+  const [doorOpen, setDoorOpen] = useState(false)
+  const visuals: Record<string, { tone: string; flow: Record<Locale, string[]>; note: Record<Locale, string> }> = {
+    lokalrata: {
+      tone: 'bg-[#DCC9A8]',
+      flow: { en: ['Local produce', 'Price compare', 'Order'], id: ['Hasil tani', 'Banding harga', 'Pesanan'] },
+      note: { en: 'A shorter route from farm to buyer.', id: 'Jalur lebih dekat dari petani ke pembeli.' },
+    },
+    'event-management': {
+      tone: 'bg-[#D8D8C8]',
+      flow: { en: ['Register', 'Ticket', 'Check-in'], id: ['Daftar', 'Tiket', 'Check-in'] },
+      note: { en: 'One place to run event operations.', id: 'Satu tempat untuk mengelola acara.' },
+    },
+    'private-note-ai': {
+      tone: 'bg-[#DED0C3]',
+      flow: { en: ['Write', 'Summarize', 'Find'], id: ['Tulis', 'Ringkas', 'Temukan'] },
+      note: { en: 'Notes stay local; AI features are in progress.', id: 'Catatan tersimpan lokal; fitur AI masih dikembangkan.' },
+    },
   }
+  const visual = visuals[project.id]
+  const flow = visual?.flow[locale] ?? project.techStack.slice(0, 3)
+  const note = visual?.note[locale] ?? project.subtitle[locale]
+  const previewId = `project-preview-${project.id}`
 
   return (
     <div
-      className={`relative isolate h-36 overflow-hidden bg-gradient-to-br ${palettes[project.id] ?? 'from-navy to-espresso'}`}
-      aria-hidden="true"
+      className="project-preview"
+      onMouseEnter={() => setDoorOpen(true)}
+      onMouseLeave={() => setDoorOpen(false)}
     >
-      <div className="absolute inset-0 opacity-20 bg-dot-texture" />
-      <div className="absolute -right-8 -top-14 h-40 w-40 rounded-full border border-white/20" />
-      <div className="absolute -right-1 -top-7 h-28 w-28 rounded-full border border-white/15" />
-      <div className="absolute bottom-[-4rem] left-[-2rem] h-36 w-36 rounded-full bg-white/10 blur-2xl" />
-      <div className="relative flex h-full flex-col justify-between p-4">
-        <div className="flex items-center justify-between">
-          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/75">Project / {String(project.order).padStart(2, '0')}</span>
-          <span className="h-2 w-2 rounded-full bg-white/70 shadow-[0_0_12px_rgba(255,255,255,0.65)]" />
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 md:px-7">
+        <div role="group" aria-label={copy.viewLabel} className="flex items-center gap-1">
+          {(['flow', 'build'] as const).map((nextView) => (
+            <button
+              key={nextView}
+              type="button"
+              aria-pressed={view === nextView}
+              onClick={() => {
+                setView(nextView)
+                setDoorOpen(true)
+              }}
+              className={`project-view-toggle ${view === nextView ? 'is-selected' : ''}`}
+            >
+              {nextView === 'flow' ? copy.flowView : copy.buildView}
+            </button>
+          ))}
         </div>
-        <div className="flex items-end justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
-            {project.techStack.slice(0, 3).map((tech) => (
-              <span key={tech} className="rounded-full border border-white/25 bg-white/10 px-2 py-1 font-mono text-[9px] text-white/90 backdrop-blur-sm">
-                {tech}
-              </span>
-            ))}
+        <button
+          type="button"
+          aria-expanded={doorOpen}
+          aria-controls={previewId}
+          onClick={() => setDoorOpen((open) => !open)}
+          className="font-mono text-[9px] uppercase tracking-[0.12em] text-terracotta underline decoration-terracotta/40 underline-offset-4 transition-colors hover:text-charcoal"
+        >
+          {doorOpen ? copy.closePanel : copy.openPanel}
+        </button>
+      </div>
+
+      <div
+        id={previewId}
+        role="group"
+        aria-label={copy.preview}
+        aria-hidden={!doorOpen}
+        className={`project-door relative isolate mt-3 min-h-44 ${featured ? 'md:min-h-full' : 'h-48'} overflow-hidden ${visual?.tone ?? 'bg-cream-dark'} p-5 md:p-7 ${doorOpen ? 'is-open' : ''}`}
+      >
+        <div className="project-door__inside">
+          <AnimatePresence mode="wait" initial={false}>
+            {view === 'flow' ? (
+              <motion.div
+                key="flow"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="flex h-full flex-col justify-between"
+              >
+                <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-espresso">
+                  {locale === 'en' ? 'The flow' : 'Alur kerja'}
+                </p>
+                <div className="grid grid-cols-3 items-center gap-2">
+                  {flow.map((step, index) => (
+                    <div key={step} className="min-w-0">
+                      <span className="font-mono text-[8px] text-espresso/70">0{index + 1}</span>
+                      <p className="mt-1 font-editorial text-sm leading-tight text-charcoal md:text-base">{step}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="font-ui text-[10px] leading-relaxed text-charcoal/70">{note}</p>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="build"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="flex h-full flex-col justify-between gap-3"
+              >
+                <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-espresso">
+                  {locale === 'en' ? 'Build notes' : 'Catatan teknis'}
+                </p>
+                <p className="line-clamp-5 font-ui text-xs leading-relaxed text-charcoal/80">
+                  {project.architectureNote[locale]}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {project.techStack.slice(0, 3).map((technology) => (
+                    <span key={technology} className="font-mono text-[8px] uppercase tracking-[0.08em] text-espresso">
+                      {technology}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className={`project-door__cover flex flex-col justify-between p-4 md:p-5 ${visual?.tone ?? 'bg-cream-dark'}`} aria-hidden="true">
+          <div className="flex items-center justify-between border-b border-charcoal/20 pb-3">
+            <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-charcoal/75">CASE FILE / {String(project.order).padStart(2, '0')}</span>
+            <span className="h-2 w-2 rounded-full border border-espresso/70" />
           </div>
-          <div className="flex h-11 w-14 shrink-0 flex-col justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-2.5 backdrop-blur-sm">
-            <span className="h-1 w-6 rounded-full bg-white/75" />
-            <span className="h-1 w-9 rounded-full bg-white/40" />
-            <span className="h-1 w-4 rounded-full bg-white/55" />
+          <div>
+            <p className={`${featured ? 'text-2xl md:text-4xl' : 'text-xl md:text-2xl'} font-editorial leading-tight text-charcoal`}>
+              {project.title}
+            </p>
+            <p className="mt-3 max-w-xs font-mono text-[9px] uppercase tracking-[0.12em] text-espresso">
+              {project.subtitle[locale]}
+            </p>
           </div>
         </div>
       </div>
     </div>
   )
 }
-
-// ── Architecture Modal ─────────────────────────────────────────
 
 function ArchitectureModal({
   project,
@@ -371,29 +454,64 @@ function ArchitectureModal({
   t: (text: { en: string; id: string }) => string
   copy: typeof ui['en']
 }) {
+  const panelRef = useRef<HTMLDivElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null
+    const panel = panelRef.current
+    const bodyOverflow = document.body.style.overflow
+    closeButtonRef.current?.focus()
+
+    const trapFocus = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || !panel) return
+      const focusable = panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (!first || !last) return
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', trapFocus)
+    return () => {
+      document.body.style.overflow = bodyOverflow
+      document.removeEventListener('keydown', trapFocus)
+      previousFocus?.focus()
+    }
+  }, [])
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-label={`Architecture: ${project.title}`}
+      aria-label={`${copy.viewArch}: ${project.title}`}
     >
-      {/* Backdrop */}
       <div
         className="absolute inset-0 bg-charcoal/60 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Panel */}
-      <div className="relative bg-white rounded-2xl shadow-warm-xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col border border-white/80">
-        {/* Modal header */}
+      <div ref={panelRef} className="relative bg-cream w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col border border-charcoal/25">
         <div className="flex items-start justify-between p-6 pb-4 border-b border-espresso/10">
           <div>
             <h2 className="font-editorial font-bold text-charcoal text-xl">{project.title}</h2>
             <p className="font-ui text-xs text-espresso mt-1">{t(project.subtitle)}</p>
           </div>
           <button
+            ref={closeButtonRef}
             onClick={onClose}
             aria-label={copy.close}
             className="p-2 rounded-lg hover:bg-espresso/10 transition-colors text-charcoal/50 hover:text-charcoal"
@@ -402,9 +520,7 @@ function ArchitectureModal({
           </button>
         </div>
 
-        {/* Scrollable content */}
         <div className="overflow-y-auto p-6 flex flex-col gap-6">
-          {/* Features */}
           <div>
             <h3 className="font-ui font-semibold text-sm text-charcoal/50 uppercase tracking-widest mb-3">
               {copy.features}
@@ -419,15 +535,13 @@ function ArchitectureModal({
             </ul>
           </div>
 
-          {/* Architecture note */}
-          <div className="bg-navy/5 rounded-xl p-4 border border-navy/10">
+          <div className="bg-navy/5 p-4 border-l-2 border-navy/50">
             <h3 className="font-ui font-semibold text-sm text-navy uppercase tracking-widest mb-2">
               {copy.architecture}
             </h3>
             <p className="font-ui text-sm text-charcoal/70 leading-relaxed">{t(project.architectureNote)}</p>
           </div>
 
-          {/* DB Schema */}
           {project.databaseTables.length > 0 && (
             <div>
               <h3 className="font-ui font-semibold text-sm text-charcoal/50 uppercase tracking-widest mb-3">
@@ -435,7 +549,7 @@ function ArchitectureModal({
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {project.databaseTables.map((tbl) => (
-                  <div key={tbl.name} className="bg-cream-dark rounded-xl p-3.5 border border-espresso/10">
+                  <div key={tbl.name} className="bg-cream-dark p-3.5 border-t border-espresso/20">
                     <p className="font-mono text-xs font-bold text-espresso mb-1">{tbl.name}</p>
                     <p className="font-ui text-xs text-charcoal/60 leading-snug">{t(tbl.description)}</p>
                   </div>
@@ -444,7 +558,6 @@ function ArchitectureModal({
             </div>
           )}
 
-          {/* GitHub link */}
           {project.githubUrl && (
             <a
               href={project.githubUrl}
@@ -461,8 +574,6 @@ function ArchitectureModal({
   )
 }
 
-// ── GitHub Repo Card ──────────────────────────────────────────
-
 function RepoCard({ repo, starsLabel }: { repo: GitHubRepo; starsLabel: string }) {
   const updatedDate = new Date(repo.updated_at).toLocaleDateString('en-GB', {
     month: 'short',
@@ -478,7 +589,6 @@ function RepoCard({ repo, starsLabel }: { repo: GitHubRepo; starsLabel: string }
     >
       <div className="flex items-start justify-between gap-2">
         <span className="font-mono text-xs font-semibold text-navy truncate group-hover:underline">
-          {/* Safe: repo.name is validated as string above */}
           {repo.name}
         </span>
         {repo.stargazers_count > 0 && (
@@ -489,7 +599,6 @@ function RepoCard({ repo, starsLabel }: { repo: GitHubRepo; starsLabel: string }
       </div>
       {repo.description && (
         <p className="font-ui text-xs text-charcoal/55 leading-snug line-clamp-2">
-          {/* Plain text only — validated above, no dangerouslySetInnerHTML */}
           {repo.description}
         </p>
       )}
@@ -504,8 +613,6 @@ function RepoCard({ repo, starsLabel }: { repo: GitHubRepo; starsLabel: string }
     </a>
   )
 }
-
-// ── Icons ─────────────────────────────────────────────────────
 
 function XIcon({ className }: { className?: string }) {
   return (

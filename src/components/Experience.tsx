@@ -1,166 +1,275 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLanguage } from '@/context/LanguageContext'
 import { experiences, experienceCategories } from '@/data/experience'
 import type { ExperienceCategory } from '@/types/portfolio'
 
-const variantStyles = {
-  navy: 'border-navy bg-navy/8 text-navy',
-  espresso: 'border-espresso bg-espresso/8 text-espresso',
-  teal: 'border-teal-500 bg-teal-50 text-teal-700',
-}
-
-const dotStyles = {
-  navy: 'bg-navy',
-  espresso: 'bg-espresso',
-  teal: 'bg-teal-500',
+const categoryStyles = {
+  navy: 'text-navy',
+  espresso: 'text-espresso',
+  teal: 'text-olive',
 }
 
 const ui = {
   en: {
     sectionLabel: 'Experience',
-    headline: 'Leadership, Teaching & Contributions',
-    all: 'All',
-    highlights: 'Highlights',
+    headline: 'A working timeline.',
+    filterLabel: 'Filter experience by category',
+    archive: 'Field notes',
+    current: 'In focus',
+    entries: 'Entry',
+    index: 'Timeline index',
   },
   id: {
     sectionLabel: 'Pengalaman',
-    headline: 'Kepemimpinan, Pengajaran & Kontribusi',
-    all: 'Semua',
-    highlights: 'Sorotan',
+    headline: 'Linimasa perjalanan.',
+    filterLabel: 'Saring pengalaman berdasarkan kategori',
+    archive: 'Catatan lapangan',
+    current: 'Sedang dibaca',
+    entries: 'Entri',
+    index: 'Indeks linimasa',
   },
+}
+
+function getStartYear(period: string) {
+  return Number(period.match(/\d{4}/)?.[0] ?? 0)
+}
+
+function getCategoryLabel(category: ExperienceCategory, locale: 'en' | 'id') {
+  if (locale === 'en') return category
+  if (category === 'Tech & Teaching') return 'Teknologi & Mengajar'
+  if (category === 'Leadership & Events') return 'Kepemimpinan & Acara'
+  return 'Bisnis'
 }
 
 export default function Experience() {
   const { locale, t } = useLanguage()
   const copy = ui[locale]
   const [activeCategory, setActiveCategory] = useState<ExperienceCategory | 'All'>('All')
+  const [activeId, setActiveId] = useState(experiences[0]?.id ?? '')
+  const markersRef = useRef(new Map<string, HTMLButtonElement>())
 
-  const filtered = activeCategory === 'All'
-    ? experiences
-    : experiences.filter((e) => e.category === activeCategory)
+  const filtered = useMemo(
+    () => (activeCategory === 'All'
+      ? experiences
+      : experiences.filter((experience) => experience.category === activeCategory)
+    ).slice().sort((a, b) => getStartYear(b.period) - getStartYear(a.period)),
+    [activeCategory]
+  )
+
+  const activeEntry = filtered.find((experience) => experience.id === activeId) ?? filtered[0]
+  const activeIndex = Math.max(0, filtered.findIndex((experience) => experience.id === activeEntry?.id))
+  const progress = filtered.length ? (activeIndex + 1) / filtered.length : 0
+
+  useEffect(() => {
+    setActiveId(filtered[0]?.id ?? '')
+  }, [filtered])
+
+  useEffect(() => {
+    const updateActiveEntry = () => {
+      const centerY = window.innerHeight / 2
+      const currentMarker = Array.from(markersRef.current.entries())
+        .map(([id, marker]) => {
+          const bounds = marker.getBoundingClientRect()
+          return { id, top: bounds.top, bottom: bounds.bottom, center: bounds.top + bounds.height / 2 }
+        })
+        .filter((marker) => marker.top <= centerY && marker.bottom >= centerY)
+        .sort((a, b) => Math.abs(a.center - centerY) - Math.abs(b.center - centerY))[0]
+
+      if (currentMarker) setActiveId(currentMarker.id)
+    }
+
+    let observer: IntersectionObserver | undefined
+    const observeMarkers = () => {
+      observer?.disconnect()
+      const inset = Math.round(window.innerHeight * 0.44)
+      observer = new IntersectionObserver(
+        () => updateActiveEntry(),
+        { rootMargin: `-${inset}px 0px -${inset}px 0px`, threshold: 0 }
+      )
+      markersRef.current.forEach((marker) => observer?.observe(marker))
+    }
+
+    observeMarkers()
+    window.addEventListener('resize', observeMarkers)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', observeMarkers)
+    }
+  }, [filtered])
+
+  const setMarkerRef = (id: string, marker: HTMLButtonElement | null) => {
+    if (marker) markersRef.current.set(id, marker)
+    else markersRef.current.delete(id)
+  }
 
   return (
-    <section id="experience" className="section-spacing hairline bg-white/35" aria-labelledby="experience-heading">
+    <section id="experience" className="section-spacing hairline" aria-labelledby="experience-heading">
       <div className="section-container">
-        <p className="font-mono text-xs text-espresso tracking-widest uppercase mb-3">
-          {copy.sectionLabel}
+        <p className="font-mono text-[10px] text-espresso tracking-[0.18em] uppercase mb-4">
+          04 / {copy.sectionLabel}
         </p>
-        <h2 id="experience-heading" className="text-3xl md:text-4xl font-editorial font-bold text-charcoal mb-8">
+        <h2 id="experience-heading" className="max-w-2xl text-4xl md:text-5xl font-editorial font-normal leading-[1.02] tracking-[-0.03em] mb-9">
           {copy.headline}
         </h2>
 
-        {/* Filter tabs */}
-        <div className="flex flex-wrap gap-2 mb-10" role="group" aria-label="Filter experience by category">
-          {experienceCategories.map((cat) => (
+        <div
+          className="flex flex-wrap gap-x-6 gap-y-2 mb-9 border-b border-charcoal/20"
+          role="group"
+          aria-label={copy.filterLabel}
+        >
+          {experienceCategories.map((category) => (
             <button
-              key={cat}
-              onClick={() => setActiveCategory(cat as ExperienceCategory | 'All')}
-              className={`relative px-3.5 py-1.5 rounded-full text-xs font-ui font-semibold border transition-colors duration-200 ${
-                activeCategory === cat
-                  ? 'text-white border-navy'
-                  : 'bg-white/70 text-charcoal/65 border-charcoal/10 hover:border-navy/25 hover:text-navy'
+              key={category}
+              type="button"
+              onClick={() => setActiveCategory(category)}
+              aria-pressed={activeCategory === category}
+              className={`relative pb-3 text-xs font-mono uppercase tracking-[0.08em] transition-colors duration-200 ${
+                activeCategory === category ? 'text-navy' : 'text-charcoal/55 hover:text-charcoal'
               }`}
             >
-              {activeCategory === cat && (
+              {activeCategory === category && (
                 <motion.span
                   layoutId="experience-filter-pill"
-                  className="absolute inset-0 rounded-full bg-navy shadow-warm-sm"
+                  className="absolute inset-x-0 bottom-0 h-px bg-navy"
                   transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
                 />
               )}
-              <span className="relative">{locale === 'en'
-                ? cat
-                : cat === 'All'
-                ? 'Semua'
-                : cat === 'Tech & Teaching'
-                ? 'Teknologi & Mengajar'
-                : cat === 'Leadership & Events'
-                ? 'Kepemimpinan & Acara'
-                : 'Bisnis'}</span>
+              <span className="relative">
+                {locale === 'en'
+                  ? category
+                  : category === 'All'
+                  ? 'Semua'
+                  : getCategoryLabel(category, locale)}
+              </span>
             </button>
           ))}
         </div>
 
-        {/* Vertical timeline */}
-        <div className="relative">
-          {/* Timeline spine */}
-          <div className="absolute left-4 md:left-6 top-0 bottom-0 w-0.5 bg-espresso/15" aria-hidden="true" />
-
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={activeCategory}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-5 pl-10 md:pl-16"
-            >
-              {filtered.map((exp) => {
-                const variant = exp.variant ?? 'espresso'
-                return (
-                  <motion.article
-                    key={exp.id}
-                    layout
-                    className="relative"
+        <div className="grid gap-8 md:grid-cols-[8rem_minmax(0,1fr)] xl:grid-cols-[10rem_minmax(0,1fr)] md:gap-8 xl:gap-12">
+          <aside className="hidden self-start md:sticky md:top-28 md:block">
+            {activeEntry && (
+              <div aria-live="polite" aria-atomic="true">
+                <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-espresso">
+                  {copy.archive} / {copy.current}
+                </p>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.p
+                    key={getStartYear(activeEntry.period)}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    className="mt-2 font-editorial text-6xl leading-none tracking-[-0.05em] text-charcoal"
                   >
-                  {/* Timeline dot */}
-                  <div
-                    className={`absolute -left-[2.3rem] md:-left-[3.1rem] top-5 w-3 h-3 rounded-full border-[3px] border-[#FAF9F6] ring-1 ring-charcoal/10 ${dotStyles[variant]}`}
-                    aria-hidden="true"
+                    {getStartYear(activeEntry.period)}
+                  </motion.p>
+                </AnimatePresence>
+                <p className="mt-3 font-mono text-[10px] text-espresso/75">{activeEntry.period}</p>
+                <div className="mt-6 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.12em] text-espresso/75">
+                  <span>{copy.entries}</span>
+                  <span>{String(activeIndex + 1).padStart(2, '0')} / {String(filtered.length).padStart(2, '0')}</span>
+                </div>
+                <div className="mt-2 h-px bg-charcoal/15" aria-hidden="true">
+                  <motion.div
+                    className="h-px origin-left bg-terracotta"
+                    initial={false}
+                    animate={{ scaleX: progress }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                   />
+                </div>
+              </div>
+            )}
+          </aside>
 
-                  <div className="card-warm p-5 md:p-6">
-                    <div className="flex items-start justify-between gap-3 flex-wrap">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-editorial font-semibold text-charcoal text-base md:text-lg leading-snug">
-                          {t(exp.role)}
-                        </h3>
-                        <p className="font-ui text-sm text-charcoal/60 mt-0.5">{exp.organization}</p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className={`text-xs font-mono font-semibold px-2.5 py-1 rounded-full border ${variantStyles[variant]}`}>
-                          {exp.period}
-                        </span>
-                        <span className={`text-xs font-ui font-medium px-2 py-0.5 rounded-full bg-cream-dark text-charcoal/50 border border-espresso/10`}>
-                          {locale === 'en'
-                            ? exp.category
-                            : exp.category === 'Tech & Teaching'
-                            ? 'Teknologi & Mengajar'
-                            : exp.category === 'Leadership & Events'
-                            ? 'Kepemimpinan & Acara'
-                            : 'Bisnis'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <p className="font-ui text-sm text-charcoal/65 mt-3 leading-relaxed max-w-3xl">
-                      {t(exp.description)}
-                    </p>
-
-                    {exp.highlights && exp.highlights.length > 0 && (
-                      <div className="mt-4 pt-3 border-t border-charcoal/5">
-                        <p className="font-mono text-[10px] text-espresso/70 uppercase tracking-[0.16em] mb-2">
-                          {copy.highlights}
+          <div className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1fr)_8rem] lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-10">
+            <div className="experience-current sticky top-20 z-10 max-h-[38svh] self-start overflow-y-auto border-y border-charcoal/20 bg-cream/95 py-5 backdrop-blur-sm md:top-28 md:max-h-none md:overflow-visible md:border-0 md:bg-transparent md:py-0 md:backdrop-blur-none">
+              <AnimatePresence mode="wait" initial={false}>
+                {activeEntry && (
+                  <motion.article
+                    key={activeEntry.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    aria-labelledby="experience-active-title"
+                    className="min-w-0"
+                  >
+                    <div className="mb-4 flex items-end justify-between gap-4 md:hidden">
+                      <div>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-espresso">
+                          {copy.current} / {String(activeIndex + 1).padStart(2, '0')} / {String(filtered.length).padStart(2, '0')}
                         </p>
-                        <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5">
-                          {exp.highlights.map((h, i) => (
-                            <li key={i} className="flex gap-2 text-xs font-ui text-charcoal/70 leading-relaxed">
-                              <span className="text-navy/70 shrink-0">↗</span>
-                              {t(h)}
-                            </li>
-                          ))}
-                        </ul>
+                        <p className="mt-1 font-editorial text-4xl leading-none text-charcoal">
+                          {getStartYear(activeEntry.period)}
+                        </p>
                       </div>
+                      <p className="pb-1 text-right font-mono text-[9px] text-espresso/75">
+                        {activeEntry.period}
+                      </p>
+                    </div>
+                    <p className={`font-mono text-[9px] uppercase tracking-[0.14em] ${categoryStyles[activeEntry.variant ?? 'espresso']}`}>
+                      {getCategoryLabel(activeEntry.category, locale)}
+                    </p>
+                    <h3 id="experience-active-title" className="mt-2 font-editorial text-2xl leading-tight tracking-[-0.02em] text-charcoal sm:text-3xl">
+                      {t(activeEntry.role)}
+                    </h3>
+                    <p className="mt-1 font-ui text-xs text-espresso/75">{activeEntry.organization}</p>
+                    <p className="mt-5 max-w-2xl font-ui text-sm leading-relaxed text-charcoal/75">
+                      {t(activeEntry.description)}
+                    </p>
+                    {activeEntry.highlights && activeEntry.highlights.length > 0 && (
+                      <ul className="mt-5 space-y-2 border-t border-charcoal/15 pt-4">
+                        {activeEntry.highlights.map((highlight) => (
+                          <li key={highlight.en} className="flex gap-3 font-ui text-xs leading-relaxed text-charcoal/75">
+                            <span className="font-mono text-terracotta" aria-hidden="true">—</span>
+                            {t(highlight)}
+                          </li>
+                        ))}
+                      </ul>
                     )}
-                  </div>
                   </motion.article>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <nav aria-label={copy.index} className="relative min-w-0">
+              <div className="absolute bottom-4 left-[5px] top-4 w-px bg-charcoal/15" aria-hidden="true" />
+              {filtered.map((experience, index) => {
+                const isActive = experience.id === activeEntry?.id
+                return (
+                  <button
+                    key={experience.id}
+                    ref={(marker) => setMarkerRef(experience.id, marker)}
+                    type="button"
+                    data-timeline-id={experience.id}
+                    aria-current={isActive ? 'step' : undefined}
+                    aria-label={`${experience.period}: ${t(experience.role)}, ${experience.organization}`}
+                    onFocus={() => setActiveId(experience.id)}
+                    onClick={() => setActiveId(experience.id)}
+                    className="experience-marker group relative flex min-h-[24svh] w-full items-center gap-3 border-b border-charcoal/15 py-5 pl-5 text-left sm:min-h-[25svh]"
+                  >
+                    <span
+                      className="absolute left-0 top-1/2 z-[1] h-[11px] w-[11px] -translate-y-1/2 rounded-full border border-espresso/45 bg-cream transition-colors duration-200 group-aria-[current=step]:border-terracotta group-aria-[current=step]:bg-terracotta"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0">
+                      <span className="block font-mono text-[9px] uppercase tracking-[0.1em] text-espresso/70">
+                        {String(index + 1).padStart(2, '0')} / {experience.period}
+                      </span>
+                      <span className={`mt-2 block font-editorial text-base leading-tight transition-colors duration-200 sm:text-lg ${
+                        isActive ? 'text-terracotta' : 'text-charcoal group-hover:text-terracotta'
+                      }`}>
+                        {t(experience.role)}
+                      </span>
+                    </span>
+                  </button>
                 )
               })}
-            </motion.div>
-          </AnimatePresence>
+            </nav>
+          </div>
         </div>
       </div>
     </section>

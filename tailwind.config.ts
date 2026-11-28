@@ -28,32 +28,37 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Warm Editorial Tech Palette
+        // Photo-led editorial palette
         cream: {
-          DEFAULT: '#FAF9F6',
-          dark: '#F0EEE8',
+          DEFAULT: 'rgb(var(--surface-base-rgb) / <alpha-value>)',
+          dark: 'rgb(var(--surface-inset-rgb) / <alpha-value>)',
         },
-        charcoal: '#20232B',
+        charcoal: 'rgb(var(--text-primary-rgb) / <alpha-value>)',
+        'text-secondary': 'rgb(var(--text-secondary-rgb) / <alpha-value>)',
+        'surface-raised': '#FBF8F1',
+        'line-subtle': 'rgba(39, 35, 30, <alpha-value>)',
+        'image-mat': 'var(--image-mat)',
         navy: {
-          DEFAULT: '#344A9A',
-          light: '#5267B2',
+          DEFAULT: 'rgb(var(--accent-primary-rgb) / <alpha-value>)',
+          light: '#C17A5D',
         },
         espresso: {
-          DEFAULT: '#665B50',
-          light: '#918475',
+          DEFAULT: 'rgb(var(--text-secondary-rgb) / <alpha-value>)',
+          light: '#8A7B67',
         },
-        'espresso-light': '#918475',
+        'espresso-light': '#8A7B67',
+        olive: 'rgb(var(--accent-support-rgb) / <alpha-value>)',
       },
       fontFamily: {
-        editorial: ['var(--font-lora)', 'Georgia', 'serif'],
-        ui: ['var(--font-plus-jakarta)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-jetbrains)', 'Consolas', 'monospace'],
+        editorial: ['var(--font-editorial)', 'Georgia', 'serif'],
+        ui: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'Consolas', 'monospace'],
       },
       boxShadow: {
-        'warm-sm': '0 2px 8px 0 rgba(32,35,43,0.045), 0 1px 2px rgba(32,35,43,0.04)',
-        'warm-md': '0 10px 28px -12px rgba(32,35,43,0.18), 0 3px 8px rgba(32,35,43,0.05)',
-        'warm-lg': '0 18px 42px -18px rgba(32,35,43,0.22), 0 5px 12px rgba(32,35,43,0.06)',
-        'warm-xl': '0 24px 56px -20px rgba(32,35,43,0.28), 0 8px 20px rgba(32,35,43,0.08)',
+        'warm-sm': '0 2px 8px rgba(39,35,30,.06)',
+        'warm-md': '0 8px 24px rgba(39,35,30,.12)',
+        'warm-lg': '0 14px 36px rgba(39,35,30,.16)',
+        'warm-xl': '0 20px 48px rgba(39,35,30,.18)',
       },
       borderRadius: {
         'xl': '0.75rem',

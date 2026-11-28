@@ -1,25 +1,16 @@
-// ============================================================
-// src/data/projects.ts
-// Portfolio project case studies — curated & detailed.
-// Each project maps 1:1 to a modal card in the Projects section.
-// To add a project: copy any entry below, give it a unique `id`,
-// set `order` to the next integer, and fill in all required fields.
-// ============================================================
-
 import type { Project } from '@/types/portfolio'
 
 export const projects: Project[] = [
-  // ── Project 1: LokalRata ─────────────────────────────────
   {
     id: 'lokalrata',
     title: 'LokalRata',
     subtitle: {
-      en: 'Direct Supply Chain Platform for SMEs & Local Farmers',
-      id: 'Platform Rantai Pasok Langsung UMKM & Petani Lokal',
+      en: 'A marketplace for local farmers and small businesses',
+      id: 'Marketplace untuk petani lokal dan UMKM',
     },
     description: {
-      en: 'A full-stack Laravel MVC marketplace connecting local farmers and SMEs directly with buyers, with market-price comparisons, automatic inventory logs, and financing eligibility scoring.',
-      id: 'Marketplace full-stack Laravel MVC yang menghubungkan petani dan UMKM lokal langsung dengan pembeli, dilengkapi perbandingan harga pasar, log inventaris otomatis, dan penilaian kelayakan pembiayaan.',
+      en: 'A Laravel marketplace that brings local farmers and small businesses closer to buyers. Price comparisons, stock records, and checkout sit in one place.',
+      id: 'Marketplace Laravel yang mempertemukan petani dan UMKM lokal dengan pembeli. Perbandingan harga, catatan stok, dan checkout tersedia dalam satu alur.',
     },
     status: 'completed',
     techStack: ['Laravel', 'PHP 8.1+', 'MySQL', 'Blade', 'JavaScript', 'CSS3'],
@@ -54,8 +45,8 @@ export const projects: Project[] = [
       },
     ],
     architectureNote: {
-      en: 'Laravel MVC architecture with 5 Controllers, 6 related Eloquent Models, and 7 Foreign-Key-aware Migrations ensuring full referential integrity across the supply-chain flow.',
-      id: 'Arsitektur MVC Laravel dengan 5 Controller, 6 Eloquent Model berelasi, dan 7 Foreign-Key-aware Migrations yang memastikan integritas referensial penuh di seluruh alur rantai pasok.',
+      en: 'Laravel MVC keeps the product, inventory, and order flows organized. Foreign-key relationships connect records across the marketplace.',
+      id: 'Struktur MVC Laravel mengatur alur produk, inventaris, dan pesanan. Relasi foreign key menghubungkan data di marketplace.',
     },
     databaseTables: [
       {
@@ -112,17 +103,16 @@ export const projects: Project[] = [
     order: 1,
   },
 
-  // ── Project 2: Web Event Management System ───────────────
   {
     id: 'event-management',
     title: 'Web Event Management System',
     subtitle: {
-      en: 'Centralized Participant Registration & Event Operations Platform',
-      id: 'Platform Manajemen Acara & Registrasi Peserta Terpusat',
+      en: 'Registration and operations for event teams',
+      id: 'Registrasi dan operasional untuk panitia acara',
     },
     description: {
-      en: 'A Laravel event platform for participant registration, committee scheduling, ticket and attendance checks, and data recaps, backed by relational MySQL and authentication.',
-      id: 'Platform Laravel untuk registrasi peserta, penjadwalan panitia, verifikasi tiket dan kehadiran, serta rekap data, didukung MySQL relasional dan autentikasi.',
+      en: 'A Laravel app for participant registration, committee schedules, ticket checks, and attendance records, backed by MySQL.',
+      id: 'Aplikasi Laravel untuk registrasi peserta, jadwal panitia, pemeriksaan tiket, dan pencatatan kehadiran dengan MySQL.',
     },
     status: 'completed',
     techStack: ['Laravel', 'MySQL', 'PHP', 'JavaScript', 'HTML5', 'CSS3'],
@@ -145,8 +135,8 @@ export const projects: Project[] = [
       },
     ],
     architectureNote: {
-      en: 'Structured relational MySQL schema to maintain participant data integrity, ticket categories, and committee roles — all protected by Laravel authentication middleware.',
-      id: 'Skema MySQL relasional terstruktur untuk menjaga integritas data peserta, kategori tiket, dan peran panitia — semuanya dilindungi middleware autentikasi Laravel.',
+      en: 'A relational MySQL schema links registrations to ticket categories and committee roles. Laravel authentication middleware protects the app routes.',
+      id: 'Skema MySQL relasional menghubungkan registrasi dengan kategori tiket dan peran panitia. Middleware autentikasi Laravel melindungi rute aplikasi.',
     },
     databaseTables: [
       {
@@ -189,24 +179,18 @@ export const projects: Project[] = [
     order: 2,
   },
 
-  // ── Project 3: Private Note with AI Integration ───────────
   {
     id: 'private-note-ai',
     title: 'Private Note with AI Integration',
     subtitle: {
-      en: 'Cross-Platform Personal Note App with AI Summarization',
-      id: 'Aplikasi Catatan Pribadi Lintas Platform dengan Ringkasan AI',
+      en: 'A private note app with AI features in development',
+      id: 'Aplikasi catatan pribadi dengan fitur AI yang sedang dikembangkan',
     },
     description: {
-      en: 'A cross-platform Flutter note app with secure local storage; AI summarization, smart topic grouping, and context-aware search are in development.',
-      id: 'Aplikasi catatan lintas platform Flutter dengan penyimpanan lokal aman; ringkasan AI, pengelompokan topik pintar, dan pencarian kontekstual sedang dikembangkan.',
+      en: 'A Flutter note app with local storage. AI summaries, topic grouping, and contextual search are still in development.',
+      id: 'Aplikasi catatan Flutter dengan penyimpanan lokal. Ringkasan AI, pengelompokan topik, dan pencarian kontekstual masih dikembangkan.',
     },
     status: 'in-progress',
-    progressPercent: 65,
-    progressLabel: {
-      en: '65% — UI & Local Storage Ready, AI Summarization Integration in Progress',
-      id: '65% — UI & Penyimpanan Lokal Siap, Integrasi Ringkasan AI Sedang Berlangsung',
-    },
     techStack: ['Flutter', 'Dart', 'AI API Integration (LLM)', 'Local Storage', 'Cloud Storage'],
     features: [
       {
@@ -214,8 +198,8 @@ export const projects: Project[] = [
         id: 'UI lintas platform — pengalaman konsisten di Android, iOS, dan Web',
       },
       {
-        en: 'Secure local note storage with encryption-ready architecture',
-        id: 'Penyimpanan catatan lokal aman dengan arsitektur siap enkripsi',
+        en: 'Local note storage, with encryption support planned',
+        id: 'Penyimpanan catatan lokal; dukungan enkripsi masih direncanakan',
       },
       {
         en: 'AI Summarization (In Progress) — automatic note condensation using LLM API',
@@ -231,8 +215,8 @@ export const projects: Project[] = [
       },
     ],
     architectureNote: {
-      en: 'Flutter + Dart architecture with a clean separation between local persistence layer (Hive/SQLite) and the AI integration service layer. The AI module is decoupled via an abstract interface to allow hot-swapping between LLM providers.',
-      id: 'Arsitektur Flutter + Dart dengan pemisahan bersih antara lapisan persistensi lokal (Hive/SQLite) dan lapisan layanan integrasi AI. Modul AI dipisahkan via antarmuka abstrak agar dapat berganti provider LLM dengan mudah.',
+      en: 'The app separates local note storage from AI services, so those parts can evolve independently as development continues.',
+      id: 'Penyimpanan catatan lokal dipisahkan dari layanan AI, agar keduanya dapat dikembangkan secara terpisah.',
     },
     databaseTables: [
       {
