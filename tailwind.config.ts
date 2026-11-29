@@ -38,6 +38,7 @@ const config: Config = {
         'surface-raised': '#FBF8F1',
         'line-subtle': 'rgba(39, 35, 30, <alpha-value>)',
         'image-mat': 'var(--image-mat)',
+        terracotta: 'rgb(var(--accent-primary-rgb) / <alpha-value>)',
         navy: {
           DEFAULT: 'rgb(var(--accent-primary-rgb) / <alpha-value>)',
           light: '#C17A5D',

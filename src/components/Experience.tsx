@@ -185,7 +185,7 @@ export default function Experience() {
           </aside>
 
           <div className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1fr)_8rem] lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-10">
-            <div className="experience-current sticky top-20 z-10 max-h-[38svh] self-start overflow-y-auto border-y border-charcoal/20 bg-cream/95 py-5 backdrop-blur-sm md:top-28 md:max-h-none md:overflow-visible md:border-0 md:bg-transparent md:py-0 md:backdrop-blur-none">
+            <div tabIndex={0} className="experience-current sticky top-20 z-10 max-h-[38svh] self-start overflow-y-auto border-y border-charcoal/20 bg-cream/95 py-5 backdrop-blur-sm md:top-28 md:max-h-none md:overflow-visible md:border-0 md:bg-transparent md:py-0 md:backdrop-blur-none">
               <AnimatePresence mode="wait" initial={false}>
                 {activeEntry && (
                   <motion.article
@@ -246,7 +246,6 @@ export default function Experience() {
                     type="button"
                     data-timeline-id={experience.id}
                     aria-current={isActive ? 'step' : undefined}
-                    aria-label={`${experience.period}: ${t(experience.role)}, ${experience.organization}`}
                     onFocus={() => setActiveId(experience.id)}
                     onClick={() => setActiveId(experience.id)}
                     className="experience-marker group relative flex min-h-[24svh] w-full items-center gap-3 border-b border-charcoal/15 py-5 pl-5 text-left sm:min-h-[25svh]"

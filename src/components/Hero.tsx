@@ -142,7 +142,7 @@ export default function Hero() {
                   <p className="font-editorial text-xl text-charcoal">Ryan Surya</p>
                   <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-espresso">{copy.photoRole}</p>
                 </div>
-                <p className="max-w-32 text-right font-mono text-[9px] uppercase leading-relaxed tracking-[0.1em] text-espresso/75">
+                <p className="max-w-32 text-right font-mono text-[9px] uppercase leading-relaxed tracking-[0.1em] text-espresso">
                   {copy.stat2}
                 </p>
               </div>
