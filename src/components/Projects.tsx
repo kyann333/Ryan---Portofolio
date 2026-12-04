@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, useEffect, useCallback, useRef, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
@@ -11,8 +11,8 @@ const ui = {
     sectionLabel: 'Projects',
     headline: 'A few things I’ve made.',
     viewArch: 'Open case study',
-    openPanel: 'Open panel',
-    closePanel: 'Close panel',
+    openPanel: 'Open preview',
+    closePanel: 'Close preview',
     preview: 'Project preview',
     viewLabel: 'Project view',
     flowView: 'Journey',
@@ -38,17 +38,17 @@ const ui = {
     closePanel: 'Tutup panel',
     preview: 'Pratinjau proyek',
     viewLabel: 'Tampilan proyek',
-    flowView: 'Alur',
-    buildView: 'Catatan teknis',
+    flowView: 'Alur kerja',
+    buildView: 'Catatan implementasi',
     close: 'Tutup',
     features: 'Fitur Utama',
     architecture: 'Catatan Arsitektur',
     database: 'Skema Database',
     viewGitHub: 'Lihat di GitHub',
-    liveActivity: 'Eksperimen dan karya lain',
+    liveActivity: 'Eksperimen dan karya lainnya',
     liveDesc: 'Repositori terbaru',
     stars: 'bintang',
-    fetchError: 'Tidak dapat memuat repositori GitHub. Coba lagi nanti!',
+    fetchError: 'Repositori GitHub belum dapat dimuat. Silakan coba lagi nanti.',
     loading: 'Memuat repositori…',
     completed: 'Selesai',
     inProgress: 'Dalam proses',
@@ -74,6 +74,7 @@ function resolveLanguage(name: string, raw: string | null): string | null {
 
 export default function Projects() {
   const { locale, t } = useLanguage()
+  const reduceMotion = useReducedMotion()
   const copy = ui[locale]
   const [modalProject, setModalProject] = useState<Project | null>(null)
   const [repos, setRepos] = useState<GitHubRepo[]>([])
@@ -144,8 +145,8 @@ export default function Projects() {
               key={project.id}
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.12 }}
-              transition={{ duration: 0.42, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: reduceMotion ? 0 : 0.42, delay: reduceMotion ? 0 : index * 0.07, ease: [0.22, 1, 0.36, 1] }}
               className={`h-full ${index === 0 ? 'md:col-span-2' : ''}`}
             >
             <ProjectCard
@@ -184,7 +185,7 @@ export default function Projects() {
               rel="noopener noreferrer"
               className="text-xs font-mono uppercase tracking-wider text-navy hover:underline"
             >
-              View all →
+              {locale === 'en' ? 'View all →' : 'Lihat semua →'}
             </a>
           </div>
 
@@ -233,7 +234,7 @@ function ProjectCard({
   onViewArchitecture: () => void
 }) {
   return (
-    <article className={`project-card card-warm flex flex-col h-full ${featured ? 'md:grid md:grid-cols-[1.1fr_.9fr]' : ''}`}>
+    <article className={`project-card card-warm flex flex-col h-full transition-transform duration-300 hover:-translate-y-1 ${featured ? 'md:grid md:grid-cols-[1.1fr_.9fr]' : ''}`}>
       <ProjectPreview project={project} featured={featured} locale={locale} copy={copy} />
       <div className="p-5 md:p-6 flex flex-col">
         <div className="flex items-start justify-between gap-2 mb-3">
@@ -264,7 +265,7 @@ function ProjectCard({
       <div className={`mt-auto p-5 md:px-6 pt-3 flex gap-4 flex-wrap border-t border-charcoal/15 ${featured ? 'md:col-start-2' : ''}`}>
         <button
           onClick={onViewArchitecture}
-          className="group inline-flex items-center gap-2 text-xs font-ui font-semibold text-navy hover:text-charcoal transition-colors"
+          className="group inline-flex items-center gap-2 border-b border-navy/40 pb-1 text-xs font-ui font-semibold text-navy transition-colors hover:border-terracotta hover:text-terracotta"
         >
           {copy.viewArch}
           <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
@@ -274,7 +275,7 @@ function ProjectCard({
             href={project.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-ui font-semibold text-charcoal/65 hover:text-navy transition-colors"
+            className="text-xs font-ui font-medium text-charcoal/55 transition-colors hover:text-navy"
           >
             GitHub ↗
           </a>
@@ -295,13 +296,14 @@ function ProjectPreview({
   locale: Locale
   copy: typeof ui['en']
 }) {
+  const reduceMotion = useReducedMotion()
   const [view, setView] = useState<'flow' | 'build'>('flow')
   const [doorOpen, setDoorOpen] = useState(false)
   const visuals: Record<string, { tone: string; flow: Record<Locale, string[]>; note: Record<Locale, string> }> = {
     lokalrata: {
       tone: 'bg-[#DCC9A8]',
-      flow: { en: ['Local produce', 'Price compare', 'Order'], id: ['Hasil tani', 'Banding harga', 'Pesanan'] },
-      note: { en: 'A shorter route from farm to buyer.', id: 'Jalur lebih dekat dari petani ke pembeli.' },
+      flow: { en: ['Farmer / SME', 'Marketplace', 'Buyer'], id: ['Petani / UMKM', 'Marketplace', 'Pembeli'] },
+      note: { en: 'Listings, stock, pricing, and checkout in one marketplace.', id: 'Produk, stok, harga, dan pemesanan dalam satu marketplace.' },
     },
     'event-management': {
       tone: 'bg-[#D8D8C8]',
@@ -310,8 +312,8 @@ function ProjectPreview({
     },
     'private-note-ai': {
       tone: 'bg-[#DED0C3]',
-      flow: { en: ['Write', 'Summarize', 'Find'], id: ['Tulis', 'Ringkas', 'Temukan'] },
-      note: { en: 'Notes stay local; AI features are in progress.', id: 'Catatan tersimpan lokal; fitur AI masih dikembangkan.' },
+      flow: { en: ['Local notes', 'AI tools', 'Useful insights'], id: ['Catatan lokal', 'Fitur AI', 'Temuan berguna'] },
+      note: { en: 'AI-assisted summaries and search are still in development.', id: 'Ringkasan dan pencarian berbantuan AI masih dikembangkan.' },
     },
   }
   const visual = visuals[project.id]
@@ -336,9 +338,10 @@ function ProjectPreview({
                 setView(nextView)
                 setDoorOpen(true)
               }}
-              className={`project-view-toggle ${view === nextView ? 'is-selected' : ''}`}
+              className={`project-view-toggle relative isolate ${view === nextView ? 'is-selected' : ''}`}
             >
-              {nextView === 'flow' ? copy.flowView : copy.buildView}
+              {view === nextView && <motion.span layoutId={`project-view-pill-${project.id}`} className="absolute inset-0 -z-10 bg-olive" transition={{ duration: reduceMotion ? 0 : 0.2 }} aria-hidden="true" />}
+              <span className="relative z-10">{nextView === 'flow' ? copy.flowView : copy.buildView}</span>
             </button>
           ))}
         </div>
@@ -365,10 +368,10 @@ function ProjectPreview({
             {view === 'flow' ? (
               <motion.div
                 key="flow"
-                initial={{ opacity: 0, y: 8 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+                transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="flex h-full flex-col justify-between"
               >
                 <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-espresso">
@@ -387,14 +390,14 @@ function ProjectPreview({
             ) : (
               <motion.div
                 key="build"
-                initial={{ opacity: 0, y: 8 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+                transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="flex h-full flex-col justify-between gap-3"
               >
                 <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-espresso">
-                  {locale === 'en' ? 'Build notes' : 'Catatan teknis'}
+                  {copy.buildView}
                 </p>
                 <p className="line-clamp-5 font-ui text-xs leading-relaxed text-charcoal/80">
                   {project.architectureNote[locale]}
@@ -413,7 +416,7 @@ function ProjectPreview({
 
         <div className={`project-door__cover flex flex-col justify-between p-4 md:p-5 ${visual?.tone ?? 'bg-cream-dark'}`} aria-hidden="true">
           <div className="flex items-center justify-between border-b border-charcoal/20 pb-3">
-            <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-charcoal/75">CASE FILE / {String(project.order).padStart(2, '0')}</span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-charcoal/75">{locale === 'en' ? 'CASE FILE' : 'BERKAS PROYEK'} / {String(project.order).padStart(2, '0')}</span>
             <span className="h-2 w-2 rounded-full border border-espresso/70" />
           </div>
           <div>
@@ -715,7 +718,7 @@ function RepoCard({ repo, starsLabel }: { repo: GitHubRepo; starsLabel: string }
       href={repo.html_url}
       target="_blank"
       rel="noopener noreferrer"
-      className="card-warm p-4 flex flex-col gap-2 hover:shadow-warm-md transition-shadow group"
+      className="card-warm p-4 flex flex-col gap-2 transition-transform duration-300 hover:-translate-y-1 hover:shadow-warm-md group"
     >
       <div className="flex items-start justify-between gap-2">
         <span className="font-mono text-xs font-semibold text-navy truncate group-hover:underline">
@@ -751,3 +754,4 @@ function XIcon({ className }: { className?: string }) {
     </svg>
   )
 }
+

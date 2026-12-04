@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { BriefcaseBusiness, UsersRound } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { experiences, experienceCategories } from '@/data/experience'
 import type { ExperienceCategory } from '@/types/portfolio'
@@ -62,6 +63,7 @@ export default function Experience() {
   const activeEntry = filtered.find((experience) => experience.id === activeId) ?? filtered[0]
   const activeIndex = Math.max(0, filtered.findIndex((experience) => experience.id === activeEntry?.id))
   const progress = filtered.length ? (activeIndex + 1) / filtered.length : 0
+  const roleGroup = activeEntry?.category === 'Tech & Teaching' ? 'tech' : 'community'
 
   useEffect(() => {
     setActiveId(filtered[0]?.id ?? '')
@@ -172,7 +174,7 @@ export default function Experience() {
                   <span>{copy.entries}</span>
                   <span>{String(activeIndex + 1).padStart(2, '0')} / {String(filtered.length).padStart(2, '0')}</span>
                 </div>
-                <div className="mt-2 h-px bg-charcoal/15" aria-hidden="true">
+                <div className="mt-2 h-px bg-charcoal/15" role="progressbar" aria-label={copy.index} aria-valuemin={0} aria-valuemax={filtered.length} aria-valuenow={activeIndex + 1}>
                   <motion.div
                     className="h-px origin-left bg-terracotta"
                     initial={false}
@@ -209,6 +211,10 @@ export default function Experience() {
                       <p className="pb-1 text-right font-mono text-[9px] text-espresso/75">
                         {activeEntry.period}
                       </p>
+                    </div>
+                    <div className={`mb-2 inline-flex w-fit items-center gap-1.5 border border-charcoal/15 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.1em] ${roleGroup === 'tech' ? 'text-navy' : 'text-espresso'}`}>
+                      {roleGroup === 'tech' ? <BriefcaseBusiness size={12} aria-hidden="true" /> : <UsersRound size={12} aria-hidden="true" />}
+                      {roleGroup === 'tech' ? (locale === 'en' ? 'Tech & Data' : 'Teknologi & Data') : (locale === 'en' ? 'Teaching, Leadership & Community' : 'Mengajar, Kepemimpinan & Komunitas')}
                     </div>
                     <p className={`font-mono text-[9px] uppercase tracking-[0.14em] ${categoryStyles[activeEntry.variant ?? 'espresso']}`}>
                       {getCategoryLabel(activeEntry.category, locale)}

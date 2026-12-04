@@ -26,8 +26,8 @@ const fadeIn = (delay = 0) => ({
 const ui = {
   en: {
     badge: 'INFORMATICS STUDENT · PALEMBANG',
-    headline: 'Code analyst and learner.',
-    sub: 'I study Informatics in Palembang, build web and mobile projects, and teach programming through student communities.',
+    headline: 'Building software, leading communities, and decoding data.',
+    sub: 'I build web and mobile products, explore data with Python, and help people grow through teaching and community work in Palembang.',
     cta1: 'Selected work',
     cta2: 'A little about me',
     stat2: 'Vice Chair, UKM Programming',
@@ -36,8 +36,8 @@ const ui = {
   },
   id: {
     badge: 'MAHASISWA INFORMATIKA · PALEMBANG',
-    headline: 'Analis kode dan pembelajar.',
-    sub: 'Saya kuliah Informatika di Palembang, mengerjakan proyek web dan mobile, serta mengajar pemrograman di komunitas mahasiswa.',
+    headline: 'Membangun perangkat lunak, menggerakkan komunitas, dan mengolah data.',
+    sub: 'Saya membangun produk web dan mobile, mengeksplorasi data dengan Python, serta mendampingi orang lain lewat kegiatan belajar dan komunitas di Palembang.',
     cta1: 'Lihat karya',
     cta2: 'Kenali saya',
     stat2: 'Wakil Ketua, UKM Programming',

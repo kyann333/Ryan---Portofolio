@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useLanguage } from '@/context/LanguageContext'
 import {
   SiPhp, SiDart, SiPython, SiJavascript,
@@ -17,7 +17,7 @@ const EASE = [0.22, 1, 0.36, 1] as const
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 18 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.1 },
+  viewport: { once: true, amount: 0.15 },
   transition: { duration: 0.6, ease: EASE, delay },
 })
 
@@ -26,7 +26,7 @@ type SkillDef = {
   icon: React.ReactNode
   textColor: string
   context: { en: string; id: string }
-  category: 'lang' | 'web' | 'framework' | 'db' | 'soft'
+  category: 'data' | 'lang' | 'web' | 'framework' | 'db' | 'soft'
 }
 
 const techSkills: SkillDef[] = [
@@ -105,21 +105,21 @@ const techSkills: SkillDef[] = [
     icon: <SiMysql size={22} />,
     textColor: 'text-olive',
     context: { en: 'Relational data in project work', id: 'Data relasional dalam proyek' },
-    category: 'db',
+    category: 'data',
   },
   {
     name: 'MariaDB',
     icon: <SiMariadb size={22} />,
     textColor: 'text-olive',
     context: { en: 'Open-source RDBMS', id: 'RDBMS open-source' },
-    category: 'db',
+    category: 'data',
   },
   {
     name: 'Kaggle',
     icon: <SiKaggle size={22} />,
     textColor: 'text-olive',
     context: { en: 'Data exploration & competitions', id: 'Eksplorasi data & kompetisi' },
-    category: 'db',
+    category: 'data',
   },
 ]
 
@@ -187,26 +187,28 @@ const softSkills: SoftSkillDef[] = [
   },
 ]
 
-type Category = 'all' | 'lang' | 'web' | 'framework' | 'db' | 'soft'
+type Category = 'all' | 'data' | 'lang' | 'web' | 'framework' | 'db' | 'soft'
 
 const filters: { key: Category; en: string; id: string }[] = [
   { key: 'all',       en: 'All',         id: 'Semua' },
+  { key: 'data',      en: 'Data & AI',   id: 'Data & AI' },
   { key: 'lang',      en: 'Languages',   id: 'Bahasa' },
-  { key: 'web',       en: 'Web & Style', id: 'Web & Gaya' },
+  { key: 'web',       en: 'Web & Mobile', id: 'Web & Mobile' },
   { key: 'framework', en: 'Frameworks',  id: 'Framework' },
-  { key: 'db',        en: 'Database',    id: 'Database' },
-  { key: 'soft',      en: 'Soft Skills', id: 'Soft Skill' },
+  { key: 'db',        en: 'Databases',   id: 'Basis Data' },
+  { key: 'soft',      en: 'People & Leadership', id: 'Komunitas & Kepemimpinan' },
 ]
 
 const copy = {
-  en: { sectionLabel: 'Skills', headline: 'Tools I reach for.' },
-  id: { sectionLabel: 'Keahlian', headline: 'Alat yang saya gunakan.' },
+  en: { sectionLabel: 'Skills', headline: 'Multidisciplinary Toolkit' },
+  id: { sectionLabel: 'Keahlian', headline: 'Perangkat Kerja Lintas Bidang' },
 }
 
 export default function Skills() {
   const { locale } = useLanguage()
   const ui = copy[locale]
   const [activeFilter, setActiveFilter] = useState<Category>('all')
+  const reduceMotion = useReducedMotion()
 
   const visibleTech = techSkills.filter(
     (s) => activeFilter === 'all' || s.category === activeFilter
@@ -246,11 +248,11 @@ export default function Skills() {
                   : 'text-charcoal/55 hover:text-charcoal'
               }`}
             >
-              {activeFilter === f.key && (
+          {activeFilter === f.key && (
                 <motion.span
                   layoutId="filter-pill"
                   className="absolute inset-x-0 bottom-0 h-px bg-navy"
-                  transition={{ duration: 0.25, ease: EASE }}
+              transition={{ duration: reduceMotion ? 0 : 0.25, ease: EASE }}
                 />
               )}
               <span className="relative">{locale === 'en' ? f.en : f.id}</span>
@@ -258,12 +260,8 @@ export default function Skills() {
           ))}
         </motion.div>
 
-        <motion.div
-          key={activeFilter}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: EASE }}
-        >
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={activeFilter} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -8 }} transition={{ duration: reduceMotion ? 0 : 0.2, ease: EASE }}>
         {showTech && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10">
             {visibleTech.map((skill, i) => (
@@ -319,6 +317,7 @@ export default function Skills() {
           </>
         )}
         </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   )

@@ -10,6 +10,8 @@ const ui = {
     nav: ['About', 'Skills', 'Projects', 'Experience'],
     navHrefs: ['#about', '#skills', '#projects', '#experience'],
     social: 'Social & Code',
+    tagline: 'Software builder, data explorer, and community mentor.',
+    navigation: 'Navigation',
   },
   id: {
     built: 'Dibuat dengan Next.js, TypeScript & Tailwind CSS',
@@ -18,6 +20,8 @@ const ui = {
     nav: ['Tentang', 'Keahlian', 'Proyek', 'Pengalaman'],
     navHrefs: ['#about', '#skills', '#projects', '#experience'],
     social: 'Sosial & Kode',
+    tagline: 'Pengembang perangkat lunak, penjelajah data, dan pendamping komunitas.',
+    navigation: 'Navigasi',
   },
 }
 
@@ -34,19 +38,19 @@ export default function Footer() {
             <a
               href="#hero"
               className="inline-flex min-h-6 items-center font-editorial text-2xl font-bold text-cream hover:text-cream/80 transition-colors"
-              aria-label="RS. Ryan Surya — back to top"
+              aria-label={locale === 'en' ? 'RS. Ryan Surya — back to top' : 'RS. Ryan Surya — kembali ke atas'}
             >
               RS<span className="text-espresso-light">.</span>
             </a>
             <p className="mt-2 font-ui text-sm text-cream/75 leading-relaxed max-w-xs">
-              Web & mobile developer, student, and mentor.
+              {copy.tagline}
             </p>
             <p className="font-mono text-xs text-cream/70 mt-1">{copy.location}</p>
           </div>
 
           {/* Quick nav */}
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-cream/75 mb-3">Navigation</p>
+            <p className="font-mono text-xs uppercase tracking-widest text-cream/75 mb-3">{copy.navigation}</p>
             <ul className="space-y-2">
               {copy.nav.map((label, i) => (
                 <li key={label}>

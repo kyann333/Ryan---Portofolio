@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
 import { useRef, useState, type KeyboardEvent } from 'react'
@@ -6,11 +6,11 @@ import { useLanguage } from '@/context/LanguageContext'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 20 },
+const fadeUp = (delay = 0, reduceMotion = false) => ({
+  initial: reduceMotion ? false : { opacity: 0, y: 20 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, amount: 0.15 },
-  transition: { duration: 0.65, ease: EASE, delay },
+  transition: { duration: reduceMotion ? 0 : 0.65, ease: EASE, delay: reduceMotion ? 0 : delay },
 })
 
 const ui = {
@@ -20,7 +20,7 @@ const ui = {
     sub: 'I’m Ryan, an Informatics student in Palembang. I build software projects, share what I learn, and enjoy working with a team.',
     techTitle: 'What I build',
     techDesc: 'Laravel and MySQL systems, Flutter apps, and small data projects in Python.',
-    humanTitle: 'How I work',
+    humanTitle: 'Core Pillars',
     humanDesc: 'I help lead UKM Programming and teach programming; learning alongside others keeps me curious.',
     education: 'Education',
     umdpDegree: 'S1 Informatics (Bachelor of Computer Science)',
@@ -53,7 +53,7 @@ const ui = {
     sub: 'Saya Ryan, mahasiswa Informatika di Palembang. Saya membuat proyek perangkat lunak, berbagi yang saya pelajari, dan senang bekerja dalam tim.',
     techTitle: 'Yang saya bangun',
     techDesc: 'Sistem Laravel dan MySQL, aplikasi Flutter, serta proyek data kecil dengan Python.',
-    humanTitle: 'Cara saya bekerja',
+    humanTitle: 'Pilar Utama',
     humanDesc: 'Saya membantu memimpin UKM Programming dan mengajar pemrograman. Belajar bersama orang lain membuat saya terus ingin tahu.',
     education: 'Pendidikan',
     umdpDegree: 'S1 Informatika (Sarjana Ilmu Komputer)',
@@ -82,55 +82,55 @@ const ui = {
   },
 }
 
-function HowIWork({ locale }: { locale: 'en' | 'id' }) {
+function CorePillars({ locale }: { locale: 'en' | 'id' }) {
   const [activeLens, setActiveLens] = useState(0)
   const lensRefs = useRef<Array<HTMLButtonElement | null>>([])
   const reduceMotion = useReducedMotion()
   const lenses = {
     en: [
       {
-        label: '01 / Lead & move',
-        title: 'Leading & moving a team',
-        principle: 'Clear roles and a steady rhythm keep a project moving.',
-        approach: 'I align people around the immediate goal, divide responsibilities, and keep coaching and event sessions visible on a shared cadence.',
-        example: 'At UKM Programming, I help lead the organization and coordinate the Coaching Program for practical software projects.',
+        label: '01 / Build systems',
+        title: 'Systems & Engineering',
+        principle: 'Good software makes complex work easier to follow.',
+        approach: 'I map user flows and data before choosing how to build.',
+        example: 'I use Laravel, MySQL, and Flutter to turn practical needs into working products.',
       },
       {
-        label: '02 / Shape systems',
-        title: 'Designing systems & architecture',
-        principle: 'Technical clarity should come before execution.',
-        approach: 'I map the data flow, user path, and boundaries between components before choosing implementation details.',
-        example: 'In LocalRata and the event management project, Laravel and MySQL separate core flows for product, registration, inventory, and roles.',
+        label: '02 / Read the data',
+        title: 'Data-Driven Thinking',
+        principle: 'Useful decisions start with asking better questions.',
+        approach: 'I explore data, look for patterns, and check what the evidence supports.',
+        example: 'I’m building my Python analytics practice through hands-on exploration and Kaggle.',
       },
       {
-        label: '03 / Solve on the field',
-        title: 'Problem-solving & field execution',
-        principle: 'Find the constraint, test the smallest workable fix, and keep the target moving.',
-        approach: 'I adapt plans to what is visible on site, clarify ownership, and close the gap between a schedule and actual coordination.',
-        example: 'As a Fangsheng 2025 coordinator and PKKMB events division member, I coordinated on-site flow and event logistics.',
+        label: '03 / Bring people together',
+        title: 'People & Community Leadership',
+        principle: 'Progress lasts when people can contribute and grow.',
+        approach: 'I teach, coordinate, and make responsibilities clear.',
+        example: 'At UKM Programming, I help lead the team and coach students through practical projects.',
       },
     ],
     id: [
       {
-        label: '01 / Pimpin & gerakkan',
-        title: 'Memimpin & Menggerakkan Tim',
-        principle: 'Peran yang jelas dan ritme eksekusi yang stabil membuat proyek terus bergerak.',
-        approach: 'Saya menyelaraskan tujuan, membagi tanggung jawab, dan menjaga sesi coaching serta acara tetap terlihat dalam ritme kerja yang sama.',
-        example: 'Di UKM Programming, saya membantu memimpin organisasi dan mengoordinasikan Program Coaching untuk proyek perangkat lunak praktis.',
+        label: '01 / Bangun sistem',
+        title: 'Sistem & Rekayasa',
+        principle: 'Perangkat lunak yang baik membuat pekerjaan rumit lebih mudah dijalankan.',
+        approach: 'Saya memetakan alur pengguna dan data sebelum menentukan cara membangunnya.',
+        example: 'Saya memakai Laravel, MySQL, dan Flutter untuk mewujudkan kebutuhan menjadi produk.',
       },
       {
-        label: '02 / Rancang sistem',
-        title: 'Merancang Sistem & Arsitektur',
-        principle: 'Kejelasan teknis harus ada sebelum eksekusi.',
-        approach: 'Saya memetakan alur data, jalur pengguna, dan batas antar-komponen sebelum memilih detail implementasi.',
-        example: 'Di LokalRata dan sistem manajemen acara, Laravel dan MySQL memisahkan alur inti produk, registrasi, inventaris, dan peran.',
+        label: '02 / Baca data',
+        title: 'Berpikir Berbasis Data',
+        principle: 'Keputusan yang berguna dimulai dari pertanyaan yang tepat.',
+        approach: 'Saya mengeksplorasi data, mencari pola, dan memeriksa bukti yang tersedia.',
+        example: 'Saya mengembangkan analitik Python lewat eksplorasi langsung dan Kaggle.',
       },
       {
-        label: '03 / Selesaikan lapangan',
-        title: 'Problem-Solving & Eksekusi Lapangan',
-        principle: 'Temukan kendala, uji solusi terkecil yang dapat bekerja, lalu lanjutkan target.',
-        approach: 'Saya menyesuaikan rencana dengan kondisi lapangan, memperjelas kepemilikan, dan menutup celah jadwal dengan koordinasi nyata.',
-        example: 'Sebagai koordinator Fangsheng 2025 dan anggota divisi acara PKKMB, saya mengoordinasikan alur lapangan dan logistik acara.',
+        label: '03 / Satukan orang',
+        title: 'Kepemimpinan & Komunitas',
+        principle: 'Kemajuan bertahan saat setiap orang punya ruang untuk tumbuh.',
+        approach: 'Saya mengajar, mengoordinasikan, dan memperjelas tanggung jawab.',
+        example: 'Di UKM Programming, saya membantu memimpin tim dan mendampingi proyek mahasiswa.',
       },
     ],
   }[locale]
@@ -151,7 +151,7 @@ function HowIWork({ locale }: { locale: 'en' | 'id' }) {
   return (
     <div className="mt-10 border-t border-charcoal/20 pt-6">
       <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-espresso">
-        {locale === 'en' ? 'How I work' : 'Cara saya bekerja'}
+        {locale === 'en' ? 'Core Pillars' : 'Pilar Utama'}
       </p>
       <div role="tablist" aria-label={locale === 'en' ? 'Problem-solving lenses' : 'Sudut pandang pemecahan masalah'} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {lenses.map((item, index) => (
@@ -215,6 +215,7 @@ function HowIWork({ locale }: { locale: 'en' | 'id' }) {
 
 export default function About() {
   const { locale } = useLanguage()
+  const reduceMotion = useReducedMotion()
   const copy = ui[locale]
 
   return (
@@ -222,18 +223,18 @@ export default function About() {
       <div className="section-container">
         <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
           <div>
-            <motion.p {...fadeUp(0)} className="font-mono text-[10px] text-espresso tracking-[0.18em] uppercase mb-5">
+            <motion.p {...fadeUp(0, reduceMotion ?? false)} className="font-mono text-[10px] text-espresso tracking-[0.18em] uppercase mb-5">
               01 / {copy.sectionLabel}
             </motion.p>
-            <motion.h2 {...fadeUp(0.05)} id="about-heading" className="max-w-sm text-4xl md:text-5xl font-editorial font-normal leading-[1.05] tracking-[-0.03em]">
+            <motion.h2 {...fadeUp(0.05, reduceMotion ?? false)} id="about-heading" className="max-w-sm text-4xl md:text-5xl font-editorial font-normal leading-[1.05] tracking-[-0.03em]">
               {copy.headline}
             </motion.h2>
           </div>
           <div>
-            <motion.p {...fadeUp(0.1)} className="max-w-2xl text-lg md:text-xl font-ui leading-relaxed text-charcoal/80">
+            <motion.p {...fadeUp(0.1, reduceMotion ?? false)} className="max-w-2xl text-lg md:text-xl font-ui leading-relaxed text-charcoal/80">
               {copy.sub}
             </motion.p>
-            <motion.div {...fadeUp(0.15)} className="mt-8 border-t border-charcoal/25 pt-4">
+            <motion.div {...fadeUp(0.15, reduceMotion ?? false)} className="mt-8 border-t border-charcoal/25 pt-4">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-navy mb-3">{copy.techTitle}</p>
               <p className="font-ui text-sm leading-relaxed text-charcoal/70">{copy.techDesc}</p>
             </motion.div>
@@ -242,7 +243,7 @@ export default function About() {
                 <span key={tag} className="tech-pill">{tag}</span>
               ))}
             </div>
-            <HowIWork locale={locale} />
+            <CorePillars locale={locale} />
           </div>
         </div>
 
@@ -277,3 +278,6 @@ export default function About() {
     </section>
   )
 }
+
+
+

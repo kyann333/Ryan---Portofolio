@@ -134,6 +134,7 @@ export const skills: Skill[] = [
 
 /** Utility: get unique categories in display order */
 export const skillCategories = [
+  'Data & AI',
   'Programming Languages',
   'Frontend Markup & Styling',
   'Frameworks & Mobile',

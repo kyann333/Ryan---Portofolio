@@ -89,7 +89,7 @@ export default function Navbar() {
         <a
           href="#hero"
           className="font-editorial text-2xl text-charcoal tracking-tight hover:text-navy transition-colors"
-          aria-label="RS. Ryan Surya — back to top"
+          aria-label={locale === 'en' ? 'RS. Ryan Surya — back to top' : 'RS. Ryan Surya — kembali ke atas'}
         >
           RS<span className="text-espresso">.</span>
         </a>
@@ -125,7 +125,7 @@ export default function Navbar() {
           {/* Language toggle with sliding pill */}
           <button
             onClick={toggleLanguage}
-            aria-label={`${locale === 'en' ? 'EN | ID' : 'ID | EN'} — Switch to ${locale === 'en' ? 'Indonesian' : 'English'}`}
+            aria-label={locale === 'en' ? 'Switch language to Indonesian' : 'Ganti bahasa ke Inggris'}
             className="hidden md:flex items-center gap-1 text-[10px] font-mono px-1 py-1 text-espresso hover:text-navy transition-colors overflow-hidden relative"
           >
             <span className="relative z-10 px-2.5 py-0.5">

@@ -6,11 +6,11 @@ export const projects: Project[] = [
     title: 'LokalRata',
     subtitle: {
       en: 'A marketplace for local farmers and small businesses',
-      id: 'Marketplace untuk petani lokal dan UMKM',
+      id: 'Marketplace yang menghubungkan petani lokal dan UMKM dengan pembeli',
     },
     description: {
       en: 'A Laravel marketplace that brings local farmers and small businesses closer to buyers. Price comparisons, stock records, and checkout sit in one place.',
-      id: 'Marketplace Laravel yang mempertemukan petani dan UMKM lokal dengan pembeli. Perbandingan harga, catatan stok, dan checkout tersedia dalam satu alur.',
+      id: 'Marketplace berbasis Laravel yang mempertemukan petani dan UMKM lokal dengan pembeli. Pengguna dapat membandingkan harga, memantau stok, dan menyelesaikan pesanan dalam satu alur.',
     },
     status: 'completed',
     techStack: ['Laravel', 'PHP 8.1+', 'MySQL', 'Blade', 'JavaScript', 'CSS3'],
@@ -108,11 +108,11 @@ export const projects: Project[] = [
     title: 'Web Event Management System',
     subtitle: {
       en: 'Registration and operations for event teams',
-      id: 'Registrasi dan operasional untuk panitia acara',
+      id: 'Satu sistem untuk pendaftaran peserta dan operasional panitia',
     },
     description: {
       en: 'A Laravel app for participant registration, committee schedules, ticket checks, and attendance records, backed by MySQL.',
-      id: 'Aplikasi Laravel untuk registrasi peserta, jadwal panitia, pemeriksaan tiket, dan pencatatan kehadiran dengan MySQL.',
+      id: 'Aplikasi Laravel dan MySQL untuk mengelola pendaftaran peserta, jadwal panitia, pemeriksaan tiket, serta kehadiran acara.',
     },
     status: 'completed',
     techStack: ['Laravel', 'MySQL', 'PHP', 'JavaScript', 'HTML5', 'CSS3'],
@@ -184,11 +184,11 @@ export const projects: Project[] = [
     title: 'Private Note with AI Integration',
     subtitle: {
       en: 'A private note app with AI features in development',
-      id: 'Aplikasi catatan pribadi dengan fitur AI yang sedang dikembangkan',
+      id: 'Aplikasi catatan pribadi dengan fitur AI yang masih dikembangkan',
     },
     description: {
       en: 'A Flutter note app with local storage. AI summaries, topic grouping, and contextual search are still in development.',
-      id: 'Aplikasi catatan Flutter dengan penyimpanan lokal. Ringkasan AI, pengelompokan topik, dan pencarian kontekstual masih dikembangkan.',
+      id: 'Aplikasi catatan Flutter dengan penyimpanan lokal. Fitur ringkasan AI, pengelompokan topik, dan pencarian kontekstual sedang dalam pengembangan.',
     },
     status: 'in-progress',
     techStack: ['Flutter', 'Dart', 'AI API Integration (LLM)', 'Local Storage', 'Cloud Storage'],
@@ -203,11 +203,11 @@ export const projects: Project[] = [
       },
       {
         en: 'AI Summarization (In Progress) — automatic note condensation using LLM API',
-        id: 'Ringkasan AI (Sedang Dikembangkan) — kondensasi catatan otomatis menggunakan API LLM',
+        id: 'Ringkasan AI (Dalam Pengembangan) — merangkum catatan secara otomatis dengan API LLM',
       },
       {
         en: 'Smart Topic Grouping (In Progress) — AI-driven semantic note clustering',
-        id: 'Pengelompokan Topik Pintar (Sedang Dikembangkan) — pengelompokan catatan semantik berbasis AI',
+        id: 'Pengelompokan Topik Otomatis (Dalam Pengembangan) — mengelompokkan catatan berdasarkan makna dengan AI',
       },
       {
         en: 'Context-Aware Search (Planned) — natural language search across notes',
