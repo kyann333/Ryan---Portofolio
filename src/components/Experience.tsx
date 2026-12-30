@@ -1,7 +1,15 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from 'framer-motion'
 import { BriefcaseBusiness, UsersRound } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { experiences, experienceCategories } from '@/data/experience'
@@ -45,12 +53,69 @@ function getCategoryLabel(category: ExperienceCategory, locale: 'en' | 'id') {
   return 'Bisnis'
 }
 
+function createWindingPath(itemCount: number) {
+  const count = Math.max(itemCount, 1)
+  const points = Array.from({ length: count }, (_, index) => ({
+    x: index % 2 === 0 ? 28 : 72,
+    y: index * 100 + 50,
+  }))
+  const first = points[0]
+  let path = `M 50 0 C 50 25 ${first.x} 25 ${first.x} ${first.y}`
+
+  for (let index = 1; index < points.length; index += 1) {
+    const previous = points[index - 1]
+    const current = points[index]
+    path += ` C ${previous.x} ${current.y - 25} ${current.x} ${current.y - 25} ${current.x} ${current.y}`
+  }
+
+  const last = points[points.length - 1]
+  path += ` C ${last.x} ${count * 100 - 25} 50 ${count * 100 - 25} 50 ${count * 100}`
+  return path
+}
+
+function TimelineMilestone({
+  progress,
+  threshold,
+  active,
+  reduceMotion,
+  positionClass,
+}: {
+  progress: MotionValue<number>
+  threshold: number
+  active: boolean
+  reduceMotion: boolean
+  positionClass: string
+}) {
+  const revealStart = Math.max(0, threshold - 0.1)
+  const reached = useTransform(progress, [revealStart, threshold], [0.35, 1])
+
+  return (
+    <span
+      className={`absolute left-2 top-1/2 z-10 h-3 w-3 -translate-y-1/2 md:-translate-x-1/2 ${positionClass}`}
+      aria-hidden="true"
+    >
+      <motion.span
+        className="block h-full w-full rounded-full border-2 border-cream bg-espresso shadow-sm"
+        style={{
+          opacity: reduceMotion ? 1 : reached,
+          backgroundColor: active ? '#A4573D' : '#625F46',
+          boxShadow: active ? '0 0 12px rgba(164, 87, 61, 0.7)' : undefined,
+        }}
+        animate={active && !reduceMotion ? { scale: [1, 1.18, 1] } : { scale: 1 }}
+        transition={active && !reduceMotion ? { duration: 1.8, repeat: Infinity, ease: 'easeInOut' } : { duration: 0 }}
+      />
+    </span>
+  )
+}
+
 export default function Experience() {
   const { locale, t } = useLanguage()
+  const reduceMotion = useReducedMotion() ?? false
   const copy = ui[locale]
   const [activeCategory, setActiveCategory] = useState<ExperienceCategory | 'All'>('All')
   const [activeId, setActiveId] = useState(experiences[0]?.id ?? '')
   const markersRef = useRef(new Map<string, HTMLButtonElement>())
+  const containerRef = useRef<HTMLElement>(null)
 
   const filtered = useMemo(
     () => (activeCategory === 'All'
@@ -64,6 +129,18 @@ export default function Experience() {
   const activeIndex = Math.max(0, filtered.findIndex((experience) => experience.id === activeEntry?.id))
   const progress = filtered.length ? (activeIndex + 1) / filtered.length : 0
   const roleGroup = activeEntry?.category === 'Tech & Teaching' ? 'tech' : 'community'
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start 65%', 'end 75%'],
+  })
+  const scrollSpring = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 28,
+    mass: 0.35,
+  })
+  const pathProgress = useTransform(scrollSpring, [0, 1], [0, 1])
+  const pathHeight = Math.max(filtered.length, 1) * 100
+  const windingPath = createWindingPath(filtered.length)
 
   useEffect(() => {
     setActiveId(filtered[0]?.id ?? '')
@@ -136,7 +213,7 @@ export default function Experience() {
                 <motion.span
                   layoutId="experience-filter-pill"
                   className="absolute inset-x-0 bottom-0 h-px bg-navy"
-                  transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: reduceMotion ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] }}
                 />
               )}
               <span className="relative">
@@ -160,10 +237,10 @@ export default function Experience() {
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.p
                     key={getStartYear(activeEntry.period)}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
                     className="mt-2 font-editorial text-6xl leading-none tracking-[-0.05em] text-charcoal"
                   >
                     {getStartYear(activeEntry.period)}
@@ -179,23 +256,23 @@ export default function Experience() {
                     className="h-px origin-left bg-terracotta"
                     initial={false}
                     animate={{ scaleX: progress }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: reduceMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
                   />
                 </div>
               </div>
             )}
           </aside>
 
-          <div className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1fr)_8rem] lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-10">
+          <div className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(13rem,0.8fr)] lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.9fr)] lg:gap-10">
             <div tabIndex={0} className="experience-current sticky top-20 z-10 max-h-[38svh] self-start overflow-y-auto border-y border-charcoal/20 bg-cream/95 py-5 backdrop-blur-sm md:top-28 md:max-h-none md:overflow-visible md:border-0 md:bg-transparent md:py-0 md:backdrop-blur-none">
               <AnimatePresence mode="wait" initial={false}>
                 {activeEntry && (
                   <motion.article
                     key={activeEntry.id}
-                    initial={{ opacity: 0, y: 12 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    exit={reduceMotion ? undefined : { opacity: 0, y: -12 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
                     aria-labelledby="experience-active-title"
                     className="min-w-0"
                   >
@@ -241,38 +318,130 @@ export default function Experience() {
               </AnimatePresence>
             </div>
 
-            <nav aria-label={copy.index} className="relative min-w-0">
-              <div className="absolute bottom-4 left-[5px] top-4 w-px bg-charcoal/15" aria-hidden="true" />
-              {filtered.map((experience, index) => {
-                const isActive = experience.id === activeEntry?.id
-                return (
-                  <button
-                    key={experience.id}
-                    ref={(marker) => setMarkerRef(experience.id, marker)}
-                    type="button"
-                    data-timeline-id={experience.id}
-                    aria-current={isActive ? 'step' : undefined}
-                    onFocus={() => setActiveId(experience.id)}
-                    onClick={() => setActiveId(experience.id)}
-                    className="experience-marker group relative flex min-h-[24svh] w-full items-center gap-3 border-b border-charcoal/15 py-5 pl-5 text-left sm:min-h-[25svh]"
-                  >
-                    <span
-                      className="absolute left-0 top-1/2 z-[1] h-[11px] w-[11px] -translate-y-1/2 rounded-full border border-espresso/45 bg-cream transition-colors duration-200 group-aria-[current=step]:border-terracotta group-aria-[current=step]:bg-terracotta"
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0">
-                      <span className="block font-mono text-[9px] uppercase tracking-[0.1em] text-espresso/70">
-                        {String(index + 1).padStart(2, '0')} / {experience.period}
-                      </span>
-                      <span className={`mt-2 block font-editorial text-base leading-tight transition-colors duration-200 sm:text-lg ${
-                        isActive ? 'text-terracotta' : 'text-charcoal group-hover:text-terracotta'
-                      }`}>
-                        {t(experience.role)}
-                      </span>
-                    </span>
-                  </button>
-                )
-              })}
+            <nav
+              ref={containerRef}
+              aria-label={copy.index}
+              className="relative min-w-0"
+            >
+              <svg
+                className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
+                viewBox={`0 0 100 ${pathHeight}`}
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <defs>
+                  <filter id="experience-winding-glow" x="-50%" y="-10%" width="200%" height="120%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <path
+                  d={windingPath}
+                  fill="none"
+                  stroke="#27231E"
+                  strokeOpacity={0.2}
+                  strokeWidth="1"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <motion.path
+                  d={windingPath}
+                  fill="none"
+                  stroke="#A4573D"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                  filter="url(#experience-winding-glow)"
+                  style={{ pathLength: reduceMotion ? 1 : pathProgress }}
+                />
+              </svg>
+              <svg
+                className="pointer-events-none absolute inset-y-0 left-0 h-full w-6 md:hidden"
+                viewBox={`0 0 24 ${pathHeight}`}
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <defs>
+                  <filter id="experience-mobile-glow" x="-100%" y="-10%" width="300%" height="120%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <path
+                  d={`M 8 0 L 8 ${pathHeight}`}
+                  fill="none"
+                  stroke="#27231E"
+                  strokeOpacity={0.2}
+                  strokeWidth="1"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <motion.path
+                  d={`M 8 0 L 8 ${pathHeight}`}
+                  fill="none"
+                  stroke="#A4573D"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                  filter="url(#experience-mobile-glow)"
+                  style={{ pathLength: reduceMotion ? 1 : pathProgress }}
+                />
+              </svg>
+              <ol className="relative m-0 list-none p-0">
+                {filtered.map((experience, index) => {
+                  const isActive = experience.id === activeEntry?.id
+                  const milestoneTextPosition = index % 2 === 0
+                    ? 'md:col-start-2 md:text-left'
+                    : 'md:col-start-1 md:text-right'
+                  const milestoneNodePosition = index % 2 === 0
+                    ? 'md:left-[28%]'
+                    : 'md:left-[72%]'
+                  return (
+                    <motion.li
+                      key={experience.id}
+                      className="relative"
+                      initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : Math.min(index * 0.035, 0.2) }}
+                    >
+                      <button
+                        ref={(marker) => setMarkerRef(experience.id, marker)}
+                        type="button"
+                        data-timeline-id={experience.id}
+                        aria-current={isActive ? 'step' : undefined}
+                        onFocus={() => setActiveId(experience.id)}
+                        onClick={() => setActiveId(experience.id)}
+                        className="experience-marker group relative grid h-[clamp(9rem,24svh,18rem)] w-full grid-cols-2 items-center border-b border-charcoal/15 pl-8 pr-2 text-left md:pl-2"
+                      >
+                        <span className={`relative z-10 col-span-2 min-w-0 ${milestoneTextPosition} md:col-span-1`}>
+                          <span className="block font-mono text-[9px] uppercase tracking-[0.1em] text-espresso/70">
+                            {String(index + 1).padStart(2, '0')} / {experience.period}
+                          </span>
+                          <span className={`mt-2 block font-editorial text-base leading-tight transition-colors duration-200 sm:text-lg ${
+                            isActive ? 'text-terracotta' : 'text-charcoal group-hover:text-terracotta'
+                          }`}>
+                            {t(experience.role)}
+                          </span>
+                        </span>
+                        <TimelineMilestone
+                          progress={pathProgress}
+                          threshold={(index + 1) / filtered.length}
+                          active={isActive}
+                          reduceMotion={reduceMotion}
+                          positionClass={milestoneNodePosition}
+                        />
+                      </button>
+                    </motion.li>
+                  )
+                })}
+              </ol>
             </nav>
           </div>
         </div>
