@@ -1,0 +1,21 @@
+{
+  "skill": "keyboard-navigator",
+  "scope": [
+    "src/components/Hero.tsx",
+    "src/app/globals.css"
+  ],
+  "findings": [],
+  "passed": [
+    "The intro gate focuses the Enter Portfolio action, wraps keyboard focus within its controls, and supports Escape.",
+    "The page background remains inert through the gate exit; after exit the Hero heading receives focus.",
+    "Reduced-motion preferences disable the floating-card loop and the gate transition.",
+    "Production browser check: activating Enter Portfolio removes the gate and moves focus to the Hero heading.",
+    "Production browser check: the time slider remains keyboard operable at both 0 and 100 percent.",
+    "Production browser check: reduced motion bypasses the gate without forcing focus onto the Hero heading.",
+    "Short-viewport check: floating cards are hidden when the viewport is too short to keep them clear of the title and entry action."
+  ],
+  "notes": [
+    "The keyboard specialist's focus-transfer finding was fixed by moving focus in an effect after the Hero inert state clears.",
+    "The automated accessibility Playwright scan could not run because its isolated Playwright installation is unavailable; targeted checks were performed in the integrated browser."
+  ]
+}

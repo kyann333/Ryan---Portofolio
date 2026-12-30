@@ -1,0 +1,17 @@
+{
+  "skill": "aria-specialist",
+  "scope": [
+    "src/components/Hero.tsx"
+  ],
+  "findings": [],
+  "passed": [
+    "The intro dialog is named by its visible heading and exposes modal semantics.",
+    "All four feature cards and the primary Enter action are native buttons with distinct accessible names.",
+    "The page background, including navigation and other sections, remains inert while the gate is present and exiting.",
+    "After the dialog exits, focus moves to the Hero heading."
+  ],
+  "notes": [
+    "The ARIA specialist's modal-background and exit-focus findings were addressed and checked in the production browser.",
+    "This is a targeted component review, not a complete accessibility audit of the portfolio."
+  ]
+}

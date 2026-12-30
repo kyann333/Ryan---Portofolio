@@ -1,0 +1,20 @@
+{
+  "skill": "contrast-master",
+  "scope": [
+    "src/components/Hero.tsx",
+    "src/app/globals.css"
+  ],
+  "findings": [],
+  "passed": [
+    "The intro title, entry action, labels, and text remain legible on the opaque cream cover.",
+    "Feature cards use a stronger charcoal border and the amber number badge uses dark text for adequate contrast.",
+    "The day-mode portrait frame uses a visible terracotta border and warm shadow; the night-mode rim transitions to cyan.",
+    "Portrait captions now sit on an opaque charcoal plate with light text, so the cream transition gradient cannot reduce caption contrast.",
+    "Production browser check: the portrait border changes from rgba(164,87,61,.78) at day to rgba(96,165,250,.96) at night.",
+    "Short-viewport production screenshot: the cover title and enter action remain unobstructed when decorative cards are hidden."
+  ],
+  "notes": [
+    "The contrast specialist's badge, card-boundary, and caption findings were corrected after review.",
+    "Contrast was reviewed from source values and the rendered production page; no full-page automated contrast scan was performed."
+  ]
+}

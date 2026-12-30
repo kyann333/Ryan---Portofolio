@@ -1,0 +1,18 @@
+{
+  "skill": "aria-specialist",
+  "scope": [
+    "src/components/Hero.tsx",
+    "src/components/Experience.tsx"
+  ],
+  "findings": [],
+  "passed": [
+    "The intro dialog has an accessible name and modal semantics; its SVG text mask is hidden from assistive technology while a real heading names the dialog.",
+    "The background Hero remains inert and aria-hidden until the gate exits.",
+    "Experience filters expose their selected state through aria-pressed.",
+    "A localized role=status message announces the number of experiences after filtering.",
+    "Desktop and mobile SVG timeline paths remain decorative and hidden from the accessibility tree."
+  ],
+  "notes": [
+    "Clicking the cover surface to enter is intentional per the requested interaction; the explicit Enter Portfolio button remains available to keyboard and assistive-technology users."
+  ]
+}

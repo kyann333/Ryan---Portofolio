@@ -1,0 +1,14 @@
+{
+  "skill": "alt-text-headings",
+  "scope": [
+    "src/components/Hero.tsx",
+    "src/components/Experience.tsx"
+  ],
+  "findings": [],
+  "passed": [
+    "The intro mask SVG is decorative and the dialog keeps a semantic PORTFOLIO heading.",
+    "The live Hero retains its H1, followed by the Experience H2 and experience-card H3 headings.",
+    "Both responsive timeline SVGs are hidden from assistive technology."
+  ],
+  "notes": []
+}

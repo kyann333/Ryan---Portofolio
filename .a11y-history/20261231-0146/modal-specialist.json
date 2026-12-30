@@ -1,0 +1,25 @@
+{
+  "skill": "modal-specialist",
+  "scope": [
+    "src/components/Hero.tsx"
+  ],
+  "findings": [
+    {
+      "rule": "MODAL-001",
+      "wcag": "n/a",
+      "severity": "minor",
+      "confidence": "medium",
+      "location": "src/components/Hero.tsx:241",
+      "summary": "The intro uses a custom role-based dialog rather than the native dialog element.",
+      "fix": "Consider migrating to a native dialog during a future modal refactor; retain the tested focus cycle, background inerting, Escape behavior, exit animation, and post-exit focus transfer.",
+      "evidence": "The current motion.div declares role=dialog and aria-modal=true and maintains modality with explicit focus and inert logic."
+    }
+  ],
+  "passed": [
+    "The dialog has an accessible name, keyboard focus is contained, the background is inert, and focus transfers to the Hero heading after exit.",
+    "The SVG letter-mask animation completes before the dialog unmounts."
+  ],
+  "notes": [
+    "The recommendation to prefer native dialog is a non-blocking implementation preference; a dedicated screen-reader test was not performed."
+  ]
+}

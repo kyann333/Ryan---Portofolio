@@ -1,0 +1,18 @@
+{
+  "skill": "contrast-master",
+  "scope": [
+    "src/components/Hero.tsx",
+    "src/components/Experience.tsx"
+  ],
+  "findings": [],
+  "passed": [
+    "The intro cover uses an opaque cream mask stage with charcoal text and a high-contrast charcoal entry button.",
+    "The time-of-day dock uses an opaque cream surface, charcoal labels and icons, and a terracotta slider indicator.",
+    "Twilight Hero text uses off-white foregrounds on a darkened terracotta-to-espresso range.",
+    "Inactive experience filters and card metadata use full-opacity espresso or charcoal text.",
+    "Timeline nodes and the active path use the terracotta accent against cream surfaces."
+  ],
+  "notes": [
+    "Source colors were reviewed after the changes; no full-page automated contrast scan was run."
+  ]
+}

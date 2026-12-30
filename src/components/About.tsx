@@ -1,6 +1,6 @@
 ﻿'use client'
 
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { useLanguage } from '@/context/LanguageContext'
 
@@ -150,9 +150,9 @@ function CorePillars({ locale }: { locale: 'en' | 'id' }) {
 
   return (
     <div className="mt-10 border-t border-charcoal/20 pt-6">
-      <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-espresso">
+      <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-espresso">
         {locale === 'en' ? 'Core Pillars' : 'Pilar Utama'}
-      </p>
+      </h3>
       <div role="tablist" aria-label={locale === 'en' ? 'Problem-solving lenses' : 'Sudut pandang pemecahan masalah'} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {lenses.map((item, index) => (
           <button
@@ -217,11 +217,23 @@ export default function About() {
   const { locale } = useLanguage()
   const reduceMotion = useReducedMotion()
   const copy = ui[locale]
+  const openingRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: openingRef,
+    offset: ['start 78%', 'start 38%'],
+  })
+  const openingSpring = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.35 })
+  const openingOpacity = useTransform(openingSpring, [0, 1], [0.72, 1])
+  const openingY = useTransform(openingSpring, [0, 1], [18, 0])
 
   return (
     <section id="about" className="section-spacing hairline" aria-labelledby="about-heading">
       <div className="section-container">
-        <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
+        <motion.div
+          ref={openingRef}
+          className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-20"
+          style={{ opacity: reduceMotion ? 1 : openingOpacity, y: reduceMotion ? 0 : openingY }}
+        >
           <div>
             <motion.p {...fadeUp(0, reduceMotion ?? false)} className="font-mono text-[10px] text-espresso tracking-[0.18em] uppercase mb-5">
               01 / {copy.sectionLabel}
@@ -235,7 +247,7 @@ export default function About() {
               {copy.sub}
             </motion.p>
             <motion.div {...fadeUp(0.15, reduceMotion ?? false)} className="mt-8 border-t border-charcoal/25 pt-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-navy mb-3">{copy.techTitle}</p>
+              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-navy mb-3">{copy.techTitle}</h3>
               <p className="font-ui text-sm leading-relaxed text-charcoal/70">{copy.techDesc}</p>
             </motion.div>
             <div className="flex flex-wrap gap-2 mt-5">
@@ -245,10 +257,10 @@ export default function About() {
             </div>
             <CorePillars locale={locale} />
           </div>
-        </div>
+        </motion.div>
 
         <div className="hairline mt-16 pt-8 grid md:grid-cols-[.8fr_1.2fr] gap-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-espresso">{copy.education}</p>
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.16em] text-espresso">{copy.education}</h3>
           <div className="grid sm:grid-cols-2 gap-x-8 gap-y-7">
             <div className="border-t border-charcoal/20 pt-3">
               <p className="font-editorial text-lg">Universitas Multi Data Palembang</p>
@@ -264,7 +276,7 @@ export default function About() {
         </div>
 
         <div className="hairline mt-12 pt-8 grid md:grid-cols-[.8fr_1.2fr] gap-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-espresso">{copy.hobbiesLabel}</p>
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.16em] text-espresso">{copy.hobbiesLabel}</h3>
           <div className="grid sm:grid-cols-3 gap-x-6 gap-y-5">
             {copy.hobbies.map((h) => (
               <div key={h.icon}>

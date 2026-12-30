@@ -1,0 +1,21 @@
+{
+  "skill": "keyboard-navigator",
+  "scope": [
+    "src/components/Hero.tsx",
+    "src/components/Experience.tsx",
+    "src/app/globals.css"
+  ],
+  "findings": [],
+  "passed": [
+    "The intro entry action is keyboard-operable and receives initial focus.",
+    "Entry transfers focus to the Hero heading after the masked zoom and cover exit.",
+    "The time-of-day range remains a native keyboard-operable slider with a 0–100 range.",
+    "The dock is hidden outside the Hero viewport and remains present while the slider itself has focus.",
+    "Timeline category filters are native buttons with visible focus styling and 44-pixel minimum height.",
+    "The desktop and mobile timeline paths are decorative and do not enter the focus order.",
+    "Reduced-motion preferences skip the intro and disable the floating-card and node-pulse animations."
+  ],
+  "notes": [
+    "Browser verification confirmed entry, heading focus transfer, and that the fixed dock is absent at the Experience section. A full manual keyboard and screen-reader session was not run."
+  ]
+}

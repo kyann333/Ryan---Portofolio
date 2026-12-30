@@ -20,7 +20,17 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeHref, setActiveHref] = useState<string | null>(null)
   const [hoveredHref, setHoveredHref] = useState<string | null>(null)
+  const [heroTime, setHeroTime] = useState(0)
   const progressRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const onHeroTimeChange = (event: Event) => {
+      const customEvent = event as CustomEvent<number>
+      setHeroTime(customEvent.detail)
+    }
+    window.addEventListener('hero-time-change', onHeroTimeChange)
+    return () => window.removeEventListener('hero-time-change', onHeroTimeChange)
+  }, [])
 
   useEffect(() => {
     let frame = 0
@@ -71,6 +81,9 @@ export default function Navbar() {
     if (el) el.scrollIntoView({ behavior: 'smooth' })
   }
 
+  const heroContrast = scrolled ? 'text-charcoal' : heroTime >= 50 ? 'text-cream' : 'text-charcoal'
+  const heroMuted = scrolled ? 'text-charcoal/70' : heroTime >= 50 ? 'text-cream/80' : 'text-charcoal/70'
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -88,7 +101,7 @@ export default function Navbar() {
         {/* Logo monogram */}
         <a
           href="#hero"
-          className="font-editorial text-2xl text-charcoal tracking-tight hover:text-navy transition-colors"
+          className={`font-editorial text-2xl tracking-tight transition-colors ${heroContrast} hover:text-terracotta`}
           aria-label={locale === 'en' ? 'RS. Ryan Surya — back to top' : 'RS. Ryan Surya — kembali ke atas'}
         >
           RS<span className="text-espresso">.</span>
@@ -105,7 +118,7 @@ export default function Navbar() {
                 onFocus={() => setHoveredHref(item.href)}
                 onBlur={() => setHoveredHref(null)}
                 aria-current={activeHref === item.href ? 'location' : undefined}
-                className="relative z-10 min-h-6 py-3 text-xs font-mono uppercase tracking-[0.12em] text-charcoal/70 hover:text-navy transition-colors block"
+                className={`relative z-10 min-h-6 py-3 text-xs font-mono uppercase tracking-[0.12em] transition-colors block ${heroMuted} hover:text-terracotta`}
               >
                 {(hoveredHref === item.href || activeHref === item.href) && (
                   <motion.span
@@ -126,7 +139,7 @@ export default function Navbar() {
           <button
             onClick={toggleLanguage}
             aria-label={locale === 'en' ? 'Switch language to Indonesian' : 'Ganti bahasa ke Inggris'}
-            className="hidden md:flex items-center gap-1 text-[10px] font-mono px-1 py-1 text-espresso hover:text-navy transition-colors overflow-hidden relative"
+            className={`hidden md:flex items-center gap-1 text-[10px] font-mono px-1 py-1 transition-colors overflow-hidden relative ${heroMuted} hover:text-terracotta`}
           >
             <span className="relative z-10 px-2.5 py-0.5">
               {locale === 'en' && (
@@ -136,7 +149,7 @@ export default function Navbar() {
                   transition={{ duration: 0.3, ease: EASE }}
                 />
               )}
-              <span className={`relative ${locale === 'en' ? 'text-navy font-bold' : 'opacity-45'}`}>EN</span>
+              <span className={`relative ${locale === 'en' ? 'text-terracotta font-bold' : 'opacity-100'}`}>EN</span>
             </span>
             <span className="opacity-25 text-[10px]">|</span>
             <span className="relative z-10 px-2.5 py-0.5">
@@ -147,7 +160,7 @@ export default function Navbar() {
                   transition={{ duration: 0.3, ease: EASE }}
                 />
               )}
-              <span className={`relative ${locale === 'id' ? 'text-navy font-bold' : 'opacity-45'}`}>ID</span>
+              <span className={`relative ${locale === 'id' ? 'text-terracotta font-bold' : 'opacity-100'}`}>ID</span>
             </span>
           </button>
 
@@ -156,7 +169,7 @@ export default function Navbar() {
             href="https://github.com/kyann333"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center gap-2 text-xs font-ui font-semibold text-navy hover:text-charcoal transition-colors"
+            className={`hidden md:inline-flex items-center gap-2 text-xs font-ui font-semibold transition-colors ${heroContrast} hover:text-terracotta`}
           >
             <GitHubIcon className="w-3.5 h-3.5" />
             GitHub
@@ -164,15 +177,15 @@ export default function Navbar() {
 
           {/* Mobile hamburger */}
           <button
-            className="md:hidden p-2 text-charcoal hover:text-navy transition-colors"
+            className={`md:hidden p-2 transition-colors ${heroContrast} hover:text-terracotta`}
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? (locale === 'en' ? 'Close menu' : 'Tutup menu') : (locale === 'en' ? 'Open menu' : 'Buka menu')}
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
           >
-            <span className={`block w-5 h-0.5 bg-charcoal transition-transform duration-200 ${mobileOpen ? 'translate-y-1.5 rotate-45' : 'mb-1'}`} />
-            <span className={`block w-5 h-0.5 bg-charcoal transition-opacity duration-200 ${mobileOpen ? 'opacity-0' : 'mb-1'}`} />
-            <span className={`block w-5 h-0.5 bg-charcoal transition-transform duration-200 ${mobileOpen ? '-translate-y-1.5 -rotate-45' : ''}`} />
+            <span className={`block w-5 h-0.5 bg-current transition-transform duration-200 ${mobileOpen ? 'translate-y-1.5 rotate-45' : 'mb-1'}`} />
+            <span className={`block w-5 h-0.5 bg-current transition-opacity duration-200 ${mobileOpen ? 'opacity-0' : 'mb-1'}`} />
+            <span className={`block w-5 h-0.5 bg-current transition-transform duration-200 ${mobileOpen ? '-translate-y-1.5 -rotate-45' : ''}`} />
           </button>
         </div>
       </nav>

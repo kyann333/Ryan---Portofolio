@@ -38,6 +38,7 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-bottom: 7rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -64,7 +65,9 @@
 
   /* Focus ring accessible */
   *:focus-visible {
-    @apply outline-2 outline-offset-2 outline-navy;
+    outline: 2px solid #FFF8E7;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px #27231E;
   }
 
   ::selection {
@@ -243,8 +246,9 @@
 }
 
 .time-of-day-range:focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid #FFF8E7;
   outline-offset: 6px;
+  box-shadow: 0 0 0 8px #27231E;
   border-radius: 9999px;
 }
 
@@ -257,6 +261,80 @@ section {
 .bg-dot-texture {
   background-image: linear-gradient(rgba(39,35,30,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(39,35,30,.08) 1px, transparent 1px);
   background-size: 32px 32px;
+}
+
+/* ── Cinematic Hero atmosphere ───────────────────────────── */
+.hero-scenery {
+  isolation: isolate;
+}
+
+.hero-sun-warmth {
+  width: 22rem;
+  height: 22rem;
+  right: 8%;
+  top: 8%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 214, 145, 0.72) 0, rgba(245, 158, 11, 0.24) 28%, transparent 68%);
+  filter: blur(8px);
+}
+
+.hero-horizon-glow {
+  background:
+    radial-gradient(ellipse at 72% 58%, rgba(245, 158, 11, 0.34), transparent 38%),
+    radial-gradient(ellipse at 28% 72%, rgba(255, 247, 237, 0.22), transparent 44%);
+  filter: blur(12px);
+  opacity: 0.8;
+}
+
+.hero-ridge {
+  clip-path: polygon(0 48%, 8% 42%, 16% 50%, 25% 34%, 36% 52%, 48% 38%, 58% 55%, 68% 33%, 78% 48%, 88% 30%, 100% 44%, 100% 100%, 0 100%);
+  transform-origin: bottom center;
+}
+
+.hero-ridge-back {
+  background: linear-gradient(180deg, rgba(98, 95, 70, 0.18), rgba(98, 95, 70, 0.46));
+  filter: blur(1px);
+}
+
+.hero-ridge-mid {
+  background: linear-gradient(180deg, rgba(81, 72, 56, 0.32), rgba(39, 35, 30, 0.72));
+  clip-path: polygon(0 58%, 10% 46%, 22% 56%, 34% 38%, 46% 60%, 58% 44%, 70% 58%, 82% 36%, 92% 52%, 100% 42%, 100% 100%, 0 100%);
+}
+
+.hero-ridge-front {
+  background: linear-gradient(180deg, rgba(39, 35, 30, 0.58), rgba(39, 35, 30, 0.96));
+  clip-path: polygon(0 64%, 12% 52%, 24% 68%, 38% 48%, 52% 66%, 66% 52%, 78% 64%, 90% 46%, 100% 58%, 100% 100%, 0 100%);
+}
+
+.hero-stars {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 248, 231, 0.9) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 28% 11%, rgba(255, 248, 231, 0.72) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 46% 22%, rgba(255, 248, 231, 0.78) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 63% 9%, rgba(255, 248, 231, 0.86) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 76% 18%, rgba(255, 248, 231, 0.66) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 12%, rgba(255, 248, 231, 0.82) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 92% 34%, rgba(255, 248, 231, 0.58) 0 1px, transparent 1.5px);
+  background-size: 180px 140px;
+}
+
+.portrait-ambient {
+  border-radius: 2.25rem;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(96, 165, 250, 0.72), transparent 28%),
+    radial-gradient(circle at 82% 78%, rgba(245, 158, 11, 0.55), transparent 32%);
+  filter: blur(20px);
+}
+
+.hero-time-dock {
+  background: linear-gradient(135deg, rgba(255, 252, 246, 0.88), rgba(248, 240, 226, 0.58));
+  box-shadow: 0 14px 38px rgba(39, 35, 30, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+@media (max-width: 767px) {
+  .experience-timeline-item {
+    top: auto !important;
+  }
 }
 
 .hero-glow {

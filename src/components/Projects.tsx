@@ -139,7 +139,7 @@ export default function Projects() {
           <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-espresso/75">Ryan Surya · Kyann</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-16">
+        <div className="grid grid-cols-1 items-stretch md:grid-cols-2 gap-5 mb-16">
           {sortedProjects.map((project, index) => (
             <motion.div
               key={project.id}
@@ -147,7 +147,7 @@ export default function Projects() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: reduceMotion ? 0 : 0.42, delay: reduceMotion ? 0 : index * 0.07, ease: [0.22, 1, 0.36, 1] }}
-              className={`h-full ${index === 0 ? 'md:col-span-2' : ''}`}
+              className={`${index === 0 ? 'md:col-span-2' : ''}`}
             >
             <ProjectCard
               project={project}
@@ -196,7 +196,7 @@ export default function Projects() {
             <div className="text-sm text-charcoal/40 font-ui">{copy.fetchError}</div>
           )}
           {!reposLoading && !reposError && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 items-stretch sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-4">
               {repos.map((repo) => (
                 <RepoCard key={repo.id} repo={repo} starsLabel={copy.stars} />
               ))}
@@ -234,7 +234,7 @@ function ProjectCard({
   onViewArchitecture: () => void
 }) {
   return (
-    <article className={`project-card card-warm flex flex-col h-full transition-transform duration-300 hover:-translate-y-1 ${featured ? 'md:grid md:grid-cols-[1.1fr_.9fr]' : ''}`}>
+    <article className={`project-card card-warm flex h-auto flex-col transition-transform duration-300 hover:-translate-y-1 ${featured ? 'md:grid md:grid-cols-[1.1fr_.9fr]' : ''}`}>
       <ProjectPreview project={project} featured={featured} locale={locale} copy={copy} />
       <div className="p-5 md:p-6 flex flex-col">
         <div className="flex items-start justify-between gap-2 mb-3">
@@ -718,7 +718,7 @@ function RepoCard({ repo, starsLabel }: { repo: GitHubRepo; starsLabel: string }
       href={repo.html_url}
       target="_blank"
       rel="noopener noreferrer"
-      className="card-warm p-4 flex flex-col gap-2 transition-transform duration-300 hover:-translate-y-1 hover:shadow-warm-md group"
+      className="card-warm h-full min-h-32 p-4 flex flex-col gap-2 transition-transform duration-300 hover:-translate-y-1 hover:shadow-warm-md group"
     >
       <div className="flex items-start justify-between gap-2">
         <span className="font-mono text-xs font-semibold text-navy truncate group-hover:underline">
@@ -731,7 +731,7 @@ function RepoCard({ repo, starsLabel }: { repo: GitHubRepo; starsLabel: string }
         )}
       </div>
       {repo.description && (
-        <p className="font-ui text-xs text-charcoal/75 leading-snug line-clamp-2">
+        <p className="font-ui text-xs text-charcoal/75 leading-snug">
           {repo.description}
         </p>
       )}
