@@ -203,6 +203,7 @@
 }
 
 .time-of-day-range {
+  -moz-appearance: none;
   appearance: none;
   -webkit-appearance: none;
   background: transparent;
@@ -216,6 +217,7 @@
 }
 
 .time-of-day-range::-webkit-slider-thumb {
+  -moz-appearance: none;
   appearance: none;
   -webkit-appearance: none;
   width: 20px;
