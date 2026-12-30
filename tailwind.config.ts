@@ -49,10 +49,6 @@ const config: Config = {
         },
         'espresso-light': '#8A7B67',
         olive: 'rgb(var(--accent-support-rgb) / <alpha-value>)',
-        'hero-dusk': 'var(--hero-dusk-sky)',
-        'hero-night': 'var(--hero-night-sky)',
-        'hero-night-glow': 'var(--hero-night-glow)',
-        'hero-night-rim': 'var(--hero-night-rim)',
       },
       fontFamily: {
         editorial: ['var(--font-editorial)', 'Georgia', 'serif'],
