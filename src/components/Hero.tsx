@@ -1,8 +1,16 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import Image from 'next/image'
-import { motion } from 'framer-motion'
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion'
 import { useLanguage } from '@/context/LanguageContext'
 
 // ── Email obfuscation (Anti-Scraping) ────────────────────────
@@ -48,109 +56,321 @@ const ui = {
 
 export default function Hero() {
   const { locale } = useLanguage()
+  const reduceMotion = useReducedMotion()
   const copy = ui[locale]
   const [imgError, setImgError] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const timeProgress = useMotionValue(0)
 
   useEffect(() => { setMounted(true) }, [])
 
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ['start start', 'end start'],
+  })
+  const scrollSpring = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 24,
+    mass: 0.35,
+  })
+
+  const zoomScale = useTransform(scrollSpring, [0, 0.58, 0.7], [1, 28, 28])
+  const zoomOpacity = useTransform(scrollSpring, [0.48, 0.62, 0.7], [1, 0.35, 0])
+  const contentOpacity = useTransform(scrollSpring, [0.38, 0.58, 0.68], [0, 0.72, 1])
+  const contentScale = useTransform(scrollSpring, [0.38, 0.68], [0.96, 1])
+
+  const skyBase = useTransform(timeProgress, [0, 50, 100], ['#F6F0E6', '#B96F50', '#111827'])
+  const skySurface = useTransform(timeProgress, [0, 50, 100], ['#FBF8F1', '#7A4A45', '#1E293B'])
+  const textPrimary = useTransform(timeProgress, [0, 50, 100], ['#27231E', '#FFF7ED', '#F8FAFC'])
+  const textSecondary = useTransform(timeProgress, [0, 50, 100], ['#514838', '#FED7AA', '#CBD5E1'])
+  const lineColor = useTransform(timeProgress, [0, 50, 100], ['rgba(39,35,30,.2)', 'rgba(255,247,237,.34)', 'rgba(203,213,225,.26)'])
+  const terracotta = useTransform(timeProgress, [0, 50, 100], ['#A4573D', '#F59E0B', '#60A5FA'])
+  const nightGlow = useTransform(timeProgress, [0, 50, 100], [0, 0.28, 1])
+  const rimLight = useTransform(timeProgress, [0, 50, 100], [0, 0.18, 0.9])
+  const thumbPercent = useMotionTemplate`${timeProgress}%`
+  const sliderFill = useTransform(timeProgress, [0, 100], [0, 1])
+
+  const heroBackground = useMotionTemplate`radial-gradient(circle at 72% 34%, rgba(96,165,250,${nightGlow}) 0, rgba(245,158,11,${rimLight}) 13%, transparent 34%), linear-gradient(135deg, ${skyBase}, ${skySurface})`
+  const portraitShadow = useMotionTemplate`0 24px 70px rgba(15,23,42,${nightGlow}), 0 0 42px rgba(96,165,250,${rimLight}), inset 0 0 0 1px rgba(248,250,252,${rimLight})`
+
+  const floatCards = [
+    {
+      className: 'absolute left-[4%] top-[18%] hidden w-36 lg:block',
+      label: 'FULL-STACK',
+      detail: 'Laravel / Flutter',
+      scrollX: [0, -42, -150],
+      scrollY: [0, -80, -220],
+    },
+    {
+      className: 'absolute right-[4%] top-[16%] hidden w-40 lg:block',
+      label: 'DATA',
+      detail: 'Python / Kaggle',
+      scrollX: [0, 42, 150],
+      scrollY: [0, -60, -200],
+    },
+    {
+      className: 'absolute left-[3%] bottom-[27%] hidden w-36 md:block',
+      label: 'COMMUNITY',
+      detail: 'UKM Programming',
+      scrollX: [0, -48, -180],
+      scrollY: [0, 70, 210],
+    },
+    {
+      className: 'absolute right-[3%] bottom-[29%] hidden w-44 md:block',
+      label: 'SELECTED WORK',
+      detail: 'View case studies',
+      scrollX: [0, 48, 180],
+      scrollY: [0, 90, 230],
+    },
+    {
+      className: 'absolute left-[14%] bottom-[8%] hidden w-32 sm:block',
+      label: 'BASE',
+      detail: 'Palembang, ID',
+      scrollX: [0, -26, -110],
+      scrollY: [0, 35, 160],
+    },
+  ] as const
+
+  const card0X = useTransform(scrollSpring, [0, 0.42, 1], [...floatCards[0].scrollX])
+  const card0Y = useTransform(scrollSpring, [0, 0.42, 1], [...floatCards[0].scrollY])
+  const card1X = useTransform(scrollSpring, [0, 0.42, 1], [...floatCards[1].scrollX])
+  const card1Y = useTransform(scrollSpring, [0, 0.42, 1], [...floatCards[1].scrollY])
+  const card2X = useTransform(scrollSpring, [0, 0.42, 1], [...floatCards[2].scrollX])
+  const card2Y = useTransform(scrollSpring, [0, 0.42, 1], [...floatCards[2].scrollY])
+  const card3X = useTransform(scrollSpring, [0, 0.42, 1], [...floatCards[3].scrollX])
+  const card3Y = useTransform(scrollSpring, [0, 0.42, 1], [...floatCards[3].scrollY])
+  const card4X = useTransform(scrollSpring, [0, 0.42, 1], [...floatCards[4].scrollX])
+  const card4Y = useTransform(scrollSpring, [0, 0.42, 1], [...floatCards[4].scrollY])
+  const cardTransforms = [
+    { x: card0X, y: card0Y },
+    { x: card1X, y: card1Y },
+    { x: card2X, y: card2Y },
+    { x: card3X, y: card3Y },
+    { x: card4X, y: card4Y },
+  ]
+
   return (
-    <section
-      id="hero"
-      className="relative min-h-[92svh] flex items-center pt-24 pb-16 overflow-hidden"
-      aria-label="Hero — Introduction"
-    >
-      <div className="section-container w-full relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_.9fr] gap-12 lg:gap-16 items-center">
+    <section id="hero" aria-label="Hero — Introduction">
+      <div ref={trackRef} className="relative h-[220vh]">
+        <motion.div
+          className="sticky top-0 h-[100svh] overflow-hidden"
+          style={{
+            backgroundColor: skyBase,
+            backgroundImage: heroBackground,
+          }}
+        >
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
+            style={{
+              scale: reduceMotion ? 1 : zoomScale,
+              opacity: reduceMotion ? 1 : zoomOpacity,
+              transformOrigin: '55.5% 50%',
+            }}
+          >
+            <span className="whitespace-nowrap font-editorial text-[18vw] leading-none tracking-[-0.075em] text-charcoal/90">
+              PORTFOLIO
+            </span>
+          </motion.div>
 
-          <div className="flex flex-col items-start gap-6 order-1">
-            <motion.div {...fadeUp(0.05)} className="inline-flex items-center gap-3 text-espresso text-[10px] font-mono tracking-[0.18em]">
-              <span className="w-8 h-px bg-navy" aria-hidden="true" />
-              {copy.badge}
-            </motion.div>
-
-            <motion.h1
-              {...fadeUp(0.15)}
-              className="max-w-3xl text-[3.5rem] sm:text-6xl lg:text-[5.5rem] font-editorial font-normal text-charcoal leading-[.98] tracking-[-0.045em] text-balance"
-            >
-              {copy.headline}
-            </motion.h1>
-
-            <motion.p {...fadeUp(0.25)} className="text-base md:text-lg text-charcoal/75 font-ui leading-relaxed max-w-md">
-              {copy.sub}
-            </motion.p>
-
-            <motion.div {...fadeUp(0.35)} className="flex flex-wrap items-center gap-x-6 gap-y-3 mt-2">
-              <a
-                href="#projects"
-                className="inline-flex items-center gap-3 border-b border-navy pb-2 text-sm font-ui font-semibold text-navy hover:gap-5 transition-all duration-200"
+          {floatCards.map((card, index) => {
+            return (
+              <motion.div
+                key={card.label}
+                className={card.className}
+                style={{
+                  x: reduceMotion ? 0 : cardTransforms[index].x,
+                  y: reduceMotion ? 0 : cardTransforms[index].y,
+                }}
               >
-                {copy.cta1}
-                <ArrowRight className="w-4 h-4" />
-              </a>
-              <a
-                href="#about"
-                className="text-sm font-ui text-charcoal/65 hover:text-navy transition-colors"
-              >
-                {copy.cta2}
-              </a>
-            </motion.div>
-
-            <motion.div {...fadeIn(0.45)} className="flex items-center gap-2 mt-5">
-              <SocialLink href="https://github.com/kyann333" label="GitHub" icon={<GitHubIcon />} />
-              <SocialLink href="https://www.kaggle.com/ryansurya" label="Kaggle" icon={<KaggleIcon />} />
-              <SocialLink href="https://instagram.com/ryannsurya" label="Instagram" icon={<InstagramIcon />} />
-              {mounted && (
-                <a
-                  href={`mailto:${EMAIL_PERSONAL[0]}@${EMAIL_PERSONAL[1]}`}
-                  aria-label="Send email"
-                  className="p-2.5 text-espresso/70 hover:text-navy transition-colors"
+                <motion.div
+                  animate={reduceMotion ? undefined : {
+                    y: [0, index % 2 === 0 ? -7 : 7, 0],
+                    rotate: [0, index % 2 === 0 ? 0.6 : -0.6, 0],
+                  }}
+                  transition={{ duration: 3.8 + index * 0.35, repeat: Infinity, ease: 'easeInOut' }}
+                  style={{
+                    borderColor: lineColor,
+                    backgroundColor: skySurface,
+                    color: textPrimary,
+                  }}
+                  className="border px-3 py-2.5 shadow-warm-md backdrop-blur-sm"
                 >
-                  <MailIcon className="w-4 h-4" />
-                </a>
-              )}
-            </motion.div>
-          </div>
+                  <span className="block font-mono text-[8px] uppercase tracking-[0.16em] opacity-75">{card.label}</span>
+                  <span className="mt-1 block font-editorial text-sm leading-tight">{card.detail}</span>
+                </motion.div>
+              </motion.div>
+            )
+          })}
 
-          <div className="order-2 relative flex justify-center lg:justify-end">
-            <motion.div
-              className="relative w-fit"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
-            >
-              <div className="absolute -inset-x-5 inset-y-5 bg-image-mat -rotate-2" aria-hidden="true" />
-              <div className="group relative h-[min(56svh,34rem)] md:h-[min(72svh,43rem)] aspect-[899/1599] bg-cream-dark">
-                {imgError ? (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <span className="font-editorial text-7xl text-espresso/50 select-none">RS</span>
-                  </div>
-                ) : (
-                  <Image
-                    src="/images/profile-ryan-sitting.jpg"
-                    alt={copy.imgAlt}
-                    fill
-                    sizes="(max-width: 768px) 65vw, 36vw"
-                    className="object-contain object-center"
-                    priority
-                    onError={() => setImgError(true)}
+          <motion.div
+            className="section-container flex h-full w-full items-center"
+            style={{
+              opacity: reduceMotion ? 1 : contentOpacity,
+              scale: reduceMotion ? 1 : contentScale,
+            }}
+          >
+            <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_.9fr] lg:gap-16">
+              <div className="flex flex-col items-start gap-6 order-1">
+                <motion.div {...fadeUp(0.05)} className="inline-flex items-center gap-3 text-[10px] font-mono tracking-[0.18em]" style={{ color: textSecondary }}>
+                  <motion.span className="w-8 h-px" style={{ backgroundColor: terracotta }} aria-hidden="true" />
+                  {copy.badge}
+                </motion.div>
+
+                <motion.h1
+                  {...fadeUp(0.15)}
+                  className="max-w-3xl text-[3.5rem] sm:text-6xl lg:text-[5.5rem] font-editorial font-normal leading-[.98] tracking-[-0.045em] text-balance"
+                  style={{ color: textPrimary }}
+                >
+                  {copy.headline}
+                </motion.h1>
+
+                <motion.p {...fadeUp(0.25)} className="max-w-md text-base md:text-lg font-ui leading-relaxed" style={{ color: textSecondary }}>
+                  {copy.sub}
+                </motion.p>
+
+                <motion.div {...fadeUp(0.35)} className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <motion.a
+                    href="#projects"
+                    className="inline-flex items-center gap-3 border-b pb-2 text-sm font-ui font-semibold hover:gap-5 transition-all duration-200"
+                    style={{ color: terracotta, borderColor: terracotta }}
+                  >
+                    {copy.cta1}
+                    <ArrowRight className="w-4 h-4" />
+                  </motion.a>
+                  <motion.a href="#about" className="text-sm font-ui transition-colors" style={{ color: textSecondary }}>
+                    {copy.cta2}
+                  </motion.a>
+                </motion.div>
+
+                <motion.div {...fadeIn(0.45)} className="mt-5 flex items-center gap-2">
+                  <SocialLink href="https://github.com/kyann333" label="GitHub" icon={<GitHubIcon />} />
+                  <SocialLink href="https://www.kaggle.com/ryansurya" label="Kaggle" icon={<KaggleIcon />} />
+                  <SocialLink href="https://instagram.com/ryannsurya" label="Instagram" icon={<InstagramIcon />} />
+                  {mounted && (
+                    <motion.a
+                      href={`mailto:${EMAIL_PERSONAL[0]}@${EMAIL_PERSONAL[1]}`}
+                      aria-label="Send email"
+                      className="p-2.5 transition-colors"
+                      style={{ color: textSecondary }}
+                    >
+                      <MailIcon className="w-4 h-4" />
+                    </motion.a>
+                  )}
+                </motion.div>
+              </div>
+
+              <div className="order-2 relative flex justify-center lg:justify-end">
+                <motion.div
+                  className="relative w-fit"
+                  initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.8, ease: EASE, delay: reduceMotion ? 0 : 0.1 }}
+                >
+                  <motion.div
+                    className="pointer-events-none absolute -inset-10 -z-10 rounded-full blur-3xl"
+                    style={{ opacity: nightGlow, backgroundImage: 'radial-gradient(circle, rgba(96,165,250,.62), rgba(245,158,11,.28) 38%, transparent 72%)' }}
+                    aria-hidden="true"
                   />
-                )}
+                  <motion.div
+                    className="absolute -inset-x-5 inset-y-5 -rotate-2"
+                    style={{ backgroundColor: skySurface, opacity: rimLight }}
+                    aria-hidden="true"
+                  />
+                  <motion.div
+                    className="group relative h-[min(56svh,34rem)] aspect-[899/1599] bg-cream-dark md:h-[min(72svh,43rem)]"
+                    style={{ boxShadow: portraitShadow }}
+                  >
+                    {imgError ? (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <motion.span className="font-editorial text-7xl select-none" style={{ color: textSecondary }}>RS</motion.span>
+                      </div>
+                    ) : (
+                      <Image
+                        src="/images/profile-ryan-sitting.jpg"
+                        alt={copy.imgAlt}
+                        fill
+                        sizes="(max-width: 768px) 65vw, 36vw"
+                        className="object-contain object-center"
+                        priority
+                        onError={() => setImgError(true)}
+                      />
+                    )}
+                  </motion.div>
+                  <motion.div className="relative mt-5 flex items-start justify-between gap-5">
+                    <div>
+                      <motion.p className="font-editorial text-xl" style={{ color: textPrimary }}>Ryan Surya</motion.p>
+                      <motion.p className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em]" style={{ color: textSecondary }}>{copy.photoRole}</motion.p>
+                    </div>
+                    <motion.p className="max-w-32 text-right font-mono text-[9px] uppercase leading-relaxed tracking-[0.1em]" style={{ color: textSecondary }}>
+                      {copy.stat2}
+                    </motion.p>
+                  </motion.div>
+                </motion.div>
               </div>
-              <div className="relative mt-5 flex items-start justify-between gap-5">
-                <div>
-                  <p className="font-editorial text-xl text-charcoal">Ryan Surya</p>
-                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-espresso">{copy.photoRole}</p>
+            </div>
+          </motion.div>
+
+          <div className="absolute bottom-4 left-1/2 z-40 w-[min(44rem,calc(100%-2rem))] -translate-x-1/2">
+            <label className="flex items-end gap-3" htmlFor="hero-time-progress">
+              <SunIcon />
+              <div className="relative flex-1 pb-1">
+                <motion.span className="mb-2 block text-center font-mono text-[9px] uppercase tracking-[0.14em]" style={{ color: textSecondary }}>
+                  {locale === 'en' ? 'Time of day' : 'Waktu hari'} · <span>0–100</span>
+                </motion.span>
+                <div className="relative h-7">
+                  <motion.div className="absolute left-3 right-3 top-1/2 h-px -translate-y-1/2" style={{ backgroundColor: lineColor }} />
+                  <motion.div
+                    className="absolute left-3 top-1/2 h-px origin-left -translate-y-1/2"
+                    style={{ width: 'calc(100% - 24px)', scaleX: sliderFill, backgroundColor: terracotta }}
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="hero-time-progress"
+                    className="time-of-day-range absolute inset-0 w-full"
+                    type="range"
+                    min="0"
+                    max="100"
+                    defaultValue="0"
+                    aria-label={locale === 'en' ? 'Time of day from 0 percent day to 100 percent night' : 'Waktu hari dari 0 persen siang hingga 100 persen malam'}
+                    aria-valuetext="0%"
+                    onChange={(event) => {
+                      const nextValue = Number(event.currentTarget.value)
+                      timeProgress.set(nextValue)
+                      event.currentTarget.setAttribute('aria-valuetext', `${nextValue}%`)
+                    }}
+                  />
+                  <motion.span
+                    className="pointer-events-none absolute top-1/2 z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-cream shadow-warm-md"
+                    style={{ left: thumbPercent, backgroundColor: terracotta }}
+                    aria-hidden="true"
+                  />
                 </div>
-                <p className="max-w-32 text-right font-mono text-[9px] uppercase leading-relaxed tracking-[0.1em] text-espresso">
-                  {copy.stat2}
-                </p>
               </div>
-            </motion.div>
+              <MoonIcon />
+            </label>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
+  )
+}
+
+function SunIcon() {
+  return (
+    <svg className="h-5 w-5 shrink-0 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <circle cx="12" cy="12" r="3.5" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" />
+    </svg>
+  )
+}
+
+function MoonIcon() {
+  return (
+    <svg className="h-5 w-5 shrink-0 text-hero-night-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M20 15.2A8.5 8.5 0 118.8 4a7 7 0 0011.2 11.2z" />
+    </svg>
   )
 }
 
